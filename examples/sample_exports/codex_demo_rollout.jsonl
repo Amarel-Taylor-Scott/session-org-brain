@@ -1,0 +1,7 @@
+{"type":"session_meta","timestamp":"2026-12-20T10:00:00Z","payload":{"session_id":"demo-codex-01","cwd":"/workspace/demo","model_provider":"openai"}}
+{"type":"turn_context","timestamp":"2026-12-20T10:00:01Z","payload":{"model":"gpt-5.2-codex","cwd":"/workspace/demo"}}
+{"type":"response_item","timestamp":"2026-12-20T10:00:02Z","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"We need to design a framework and publish on github that ingests multi-harness sessions. Always use deterministic configuration grids and never hardcode magic limits. How do we prevent secret leaks during export?"}]}}
+{"type":"response_item","timestamp":"2026-12-20T10:00:10Z","payload":{"type":"function_call","name":"run_tests","call_id":"call_1"}}
+{"type":"response_item","timestamp":"2026-12-20T10:00:15Z","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Implemented a fail-closed secret firewall with NFKC canonicalization and verified all tests passed."}]}}
+{"type":"response_item","timestamp":"2026-12-20T10:05:00Z","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"What if we turn every repeated question into a ranked knowledge graph cluster across harnesses?"}]}}
+{"type":"response_item","timestamp":"2026-12-20T10:05:20Z","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Added repeated question clustering with 384-d cosine similarity and resolved status tracking."}]}}

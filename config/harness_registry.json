@@ -1,0 +1,232 @@
+{
+  "schema_id": "universal.session_org_brain.harness_registry.v1",
+  "version": "1.0.0",
+  "harnesses": [
+    {
+      "harness_id": "codex",
+      "display_name": "OpenAI Codex CLI and App",
+      "adapter": "codex_jsonl",
+      "kind": "local_harness",
+      "env_roots": ["CODEX_HOME"],
+      "default_paths": [
+        "~/.codex/sessions",
+        "~/.codex/history.jsonl"
+      ],
+      "globs": ["**/*.jsonl", "history.jsonl"],
+      "priority": 10
+    },
+    {
+      "harness_id": "claude_code",
+      "display_name": "Anthropic Claude Code",
+      "adapter": "claude_code_jsonl",
+      "kind": "local_harness",
+      "env_roots": ["CLAUDE_CONFIG_DIR"],
+      "default_paths": [
+        "~/.claude/projects",
+        "~/.claude/history.jsonl"
+      ],
+      "globs": ["**/*.jsonl", "history.jsonl"],
+      "priority": 11
+    },
+    {
+      "harness_id": "opencode",
+      "display_name": "OpenCode",
+      "adapter": "opencode_sqlite",
+      "kind": "local_harness",
+      "env_roots": ["OPENCODE_DATA_DIR"],
+      "default_paths": [
+        "~/.local/share/opencode/opencode.db"
+      ],
+      "globs": ["opencode.db"],
+      "priority": 12
+    },
+    {
+      "harness_id": "antigravity",
+      "display_name": "Antigravity CLI and IDE",
+      "adapter": "antigravity_jsonl",
+      "kind": "local_harness",
+      "env_roots": ["ANTIGRAVITY_HOME"],
+      "default_paths": [
+        "~/.gemini/antigravity-cli/brain",
+        "~/.gemini/antigravity-cli/history.jsonl",
+        "~/.gemini/antigravity/brain"
+      ],
+      "globs": [
+        "*/.system_generated/logs/transcript.jsonl",
+        "history.jsonl"
+      ],
+      "priority": 13
+    },
+    {
+      "harness_id": "gemini_cli",
+      "display_name": "Gemini CLI",
+      "adapter": "gemini_cli_json",
+      "kind": "local_harness",
+      "env_roots": ["GEMINI_HOME"],
+      "default_paths": [
+        "~/.gemini/tmp"
+      ],
+      "globs": ["*/chats/*.json"],
+      "priority": 14
+    },
+    {
+      "harness_id": "goose",
+      "display_name": "Goose Agent",
+      "adapter": "goose_sqlite",
+      "kind": "local_harness",
+      "env_roots": ["GOOSE_DATA_DIR"],
+      "default_paths": [
+        "~/.local/share/goose/sessions/sessions.db"
+      ],
+      "globs": ["sessions.db"],
+      "priority": 15
+    },
+    {
+      "harness_id": "hermes",
+      "display_name": "Hermes Agent",
+      "adapter": "hermes_sqlite",
+      "kind": "local_harness",
+      "env_roots": ["HERMES_HOME"],
+      "default_paths": [
+        "~/.hermes/state.db"
+      ],
+      "globs": ["state.db"],
+      "priority": 16
+    },
+    {
+      "harness_id": "pi_agent",
+      "display_name": "Pi Coding Agent",
+      "adapter": "pi_jsonl",
+      "kind": "local_harness",
+      "env_roots": ["PI_AGENT_DIR"],
+      "default_paths": [
+        "~/.pi/agent/sessions"
+      ],
+      "globs": ["**/*.jsonl"],
+      "priority": 17
+    },
+    {
+      "harness_id": "openclaw",
+      "display_name": "OpenClaw Agent",
+      "adapter": "openclaw_jsonl",
+      "kind": "local_harness",
+      "env_roots": ["OPENCLAW_HOME"],
+      "default_paths": [
+        "~/.openclaw/agents"
+      ],
+      "globs": ["*/sessions/*.jsonl"],
+      "priority": 18
+    },
+    {
+      "harness_id": "cursor",
+      "display_name": "Cursor IDE",
+      "adapter": "cursor_vscdb",
+      "kind": "local_harness",
+      "env_roots": ["CURSOR_STORAGE_DIR"],
+      "default_paths": [
+        "~/.config/Cursor/User/globalStorage/state.vscdb",
+        "~/Library/Application Support/Cursor/User/globalStorage/state.vscdb"
+      ],
+      "globs": ["state.vscdb"],
+      "priority": 19
+    },
+    {
+      "harness_id": "cline",
+      "display_name": "Cline and Roo Code",
+      "adapter": "cline_json",
+      "kind": "local_harness",
+      "env_roots": ["CLINE_TASKS_DIR"],
+      "default_paths": [
+        "~/.config/Code/User/globalStorage/saoudrizwan.claude-dev/tasks",
+        "~/.config/Code/User/globalStorage/rooveterinaryinc.roo-cline/tasks",
+        "~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/tasks"
+      ],
+      "globs": ["*/api_conversation_history.json", "*/ui_messages.json"],
+      "priority": 20
+    },
+    {
+      "harness_id": "continue_dev",
+      "display_name": "Continue.dev",
+      "adapter": "continue_json",
+      "kind": "local_harness",
+      "env_roots": ["CONTINUE_GLOBAL_DIR"],
+      "default_paths": [
+        "~/.continue/sessions"
+      ],
+      "globs": ["*.json"],
+      "priority": 21
+    },
+    {
+      "harness_id": "aider",
+      "display_name": "Aider",
+      "adapter": "aider_markdown",
+      "kind": "local_harness",
+      "env_roots": ["AIDER_HISTORY_DIR"],
+      "default_paths": [
+        "~/.aider.chat.history.md"
+      ],
+      "globs": [".aider.chat.history.md", "*.aider.chat.history.md"],
+      "priority": 22
+    },
+    {
+      "harness_id": "chatgpt_export",
+      "display_name": "ChatGPT Data Export",
+      "adapter": "chatgpt_export",
+      "kind": "export_archive",
+      "env_roots": ["CHATGPT_EXPORT_DIR"],
+      "default_paths": [],
+      "globs": ["*conversations*.json", "*.zip"],
+      "priority": 30
+    },
+    {
+      "harness_id": "claude_web_export",
+      "display_name": "Claude.ai Data Export",
+      "adapter": "claude_web_export",
+      "kind": "export_archive",
+      "env_roots": ["CLAUDE_EXPORT_DIR"],
+      "default_paths": [],
+      "globs": ["*conversations*.json", "*.zip"],
+      "priority": 31
+    },
+    {
+      "harness_id": "gemini_takeout",
+      "display_name": "Gemini Takeout Export",
+      "adapter": "gemini_takeout",
+      "kind": "export_archive",
+      "env_roots": ["GEMINI_EXPORT_DIR"],
+      "default_paths": [],
+      "globs": ["*MyActivity*.json", "*Gemini*.json", "*.zip"],
+      "priority": 32
+    },
+    {
+      "harness_id": "generic_export",
+      "display_name": "Generic Transcript Export",
+      "adapter": "generic_transcript",
+      "kind": "export_archive",
+      "env_roots": ["GENERIC_EXPORTS_DIR"],
+      "default_paths": [],
+      "globs": ["*.json", "*.jsonl", "*.md"],
+      "priority": 40
+    }
+  ],
+  "role_aliases": {
+    "user": "user",
+    "human": "user",
+    "prompt": "user",
+    "user_input": "user",
+    "assistant": "assistant",
+    "model": "assistant",
+    "ai": "assistant",
+    "agent": "assistant",
+    "planner_response": "assistant",
+    "bot": "assistant",
+    "system": "system",
+    "developer": "system",
+    "system_message": "system",
+    "tool": "tool",
+    "tool_result": "tool",
+    "toolresult": "tool",
+    "function": "tool"
+  },
+  "supported_export_extensions": [".json", ".jsonl", ".zip", ".db", ".sqlite", ".sqlite3", ".vscdb", ".md"]
+}

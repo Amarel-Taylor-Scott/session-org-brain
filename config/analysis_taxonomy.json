@@ -1,0 +1,180 @@
+{
+  "schema_id": "universal.session_org_brain.analysis_taxonomy.v1",
+  "version": "1.0.0",
+  "confidence_weights": {
+    "direction_base_0_100": 62,
+    "direction_per_pattern_bonus": 10,
+    "direction_imperative_bonus": 8,
+    "direction_repetition_bonus": 6,
+    "idea_base_0_100": 58,
+    "idea_per_marker_bonus": 11,
+    "idea_length_bonus": 7,
+    "question_base_0_100": 64,
+    "question_repetition_bonus": 8,
+    "question_cross_harness_bonus": 10,
+    "topic_base_0_100": 55,
+    "topic_per_session_bonus": 7,
+    "topic_coherence_scale": 25,
+    "contention_base_0_100": 60,
+    "contention_polarity_bonus": 15,
+    "contention_overlap_scale": 20,
+    "min_signal_chars": 18,
+    "max_signal_chars": 600,
+    "idea_rich_chars": 90,
+    "contention_min_shared_terms": 2,
+    "topic_min_cluster_turns": 2
+  },
+  "direction_patterns": [
+    {
+      "id": "hard_constraint",
+      "category": "constraint",
+      "patterns": [
+        "\\bnever\\s+(?:use|do|create|run|delete|hardcode|allow|deploy|send|drop|skip)\\b",
+        "\\bdo\\s+not\\s+(?:use|do|create|run|delete|hardcode|allow|deploy|send|ask|stop)\\b",
+        "\\bmust\\s+(?:not\\s+)?(?:always|be|use|run|have|pass|keep|store|verify|support)\\b",
+        "\\balways\\s+(?:use|run|keep|check|verify|prefer|default|build|store|record)\\b",
+        "\\bstop\\s+(?:using|doing|asking|mentioning|creating|building|hardcoding)\\b"
+      ]
+    },
+    {
+      "id": "strategic_goal",
+      "category": "north_star",
+      "patterns": [
+        "\\bour\\s+goal\\s+is\\b",
+        "\\bwe\\s+need\\s+to\\s+(?:build|design|create|ship|publish|migrate|fix|reach|scale|support)\\b",
+        "\\bnorth\\s+star\\b",
+        "\\bpriority\\s+(?:is|should\\s+be)\\b",
+        "\\bfrom\\s+now\\s+on\\b",
+        "\\bgoing\\s+forward\\b"
+      ]
+    },
+    {
+      "id": "architecture_directive",
+      "category": "architecture",
+      "patterns": [
+        "\\barchitecture\\s+(?:should|must|needs)\\b",
+        "\\bdesign\\s+a\\s+framework\\b",
+        "\\bpublish\\s+(?:it\\s+)?on\\s+github\\b",
+        "\\bkeep\\s+(?:it|everything|this)\\s+(?:modular|simple|deterministic|pure|portable|domain[- ]agnostic)\\b",
+        "\\bmake\\s+sure\\s+(?:it|we|all|every)\\b"
+      ]
+    },
+    {
+      "id": "workflow_rule",
+      "category": "operating_rule",
+      "patterns": [
+        "\\bwhenever\\s+there\\s+is\\b",
+        "\\bbefore\\s+(?:deploying|publishing|changing|editing|running|starting)\\b",
+        "\\bprefer\\s+[a-z0-9_\\-]+\\s+over\\b",
+        "\\bdefault\\s+to\\b",
+        "\\bstandardize\\s+on\\b"
+      ]
+    }
+  ],
+  "idea_patterns": [
+    "\\bwhat\\s+if\\s+we\\b",
+    "\\bwe\\s+could\\s+(?:build|create|turn|combine|use|add|make|launch|ship|design)\\b",
+    "\\bidea\\s*(?::|is\\s+to|for|about)\\b",
+    "\\bimagine\\s+(?:a|an|if|building)\\b",
+    "\\bconcept\\s*(?::|for)\\b",
+    "\\bexperiment\\s+(?:with|on|to)\\b",
+    "\\bprototype\\s+(?:a|an|this)\\b",
+    "\\bturn\\s+(?:this|it|all|these)\\s+into\\b",
+    "\\blet'?s\\s+(?:design|build|explore|try|create|prototype|invent)\\b",
+    "\\bnew\\s+(?:framework|system|engine|tool|workflow|pipeline|platform|protocol)\\b",
+    "\\bcould\\s+become\\s+a\\b",
+    "\\bopportunity\\s+to\\b"
+  ],
+  "question_starters": [
+    "how",
+    "why",
+    "what",
+    "where",
+    "when",
+    "which",
+    "who",
+    "can",
+    "could",
+    "should",
+    "would",
+    "is",
+    "are",
+    "does",
+    "do",
+    "did",
+    "will",
+    "has",
+    "have"
+  ],
+  "polarity_markers": {
+    "affirmative": [
+      "always",
+      "must",
+      "enable",
+      "require",
+      "keep",
+      "prefer",
+      "use",
+      "allow",
+      "include",
+      "adopt"
+    ],
+    "negative": [
+      "never",
+      "avoid",
+      "ban",
+      "forbid",
+      "disable",
+      "stop",
+      "remove",
+      "exclude",
+      "reject",
+      "no"
+    ]
+  },
+  "stopwords": [
+    "the", "and", "for", "that", "this", "with", "from", "have", "are", "was",
+    "were", "will", "would", "could", "should", "can", "you", "your", "our", "we",
+    "they", "them", "their", "its", "it", "not", "but", "all", "any", "some",
+    "more", "most", "very", "just", "only", "also", "into", "onto", "over", "under",
+    "about", "above", "below", "between", "through", "during", "before", "after",
+    "then", "than", "when", "where", "which", "while", "what", "who", "whom",
+    "why", "how", "here", "there", "these", "those", "such", "each", "other",
+    "both", "few", "many", "much", "own", "same", "too", "out", "off", "down",
+    "yes", "now", "well", "like", "make", "made", "get", "got", "use", "using",
+    "used", "need", "needs", "want", "wants", "please", "thanks", "thank", "sure",
+    "okay", "let", "lets", "still", "been", "being", "has", "had", "did", "does",
+    "doing", "done", "one", "two", "first", "next", "last", "new", "good", "best",
+    "really", "actually", "going", "look", "looks", "see", "know", "think", "right",
+    "way", "thing", "things", "something", "anything", "everything", "nothing",
+    "work", "working", "works", "file", "files", "code", "run", "running", "check",
+    "help", "give", "take", "keep", "put", "set", "try", "add", "update", "change",
+    "create", "build", "write", "read", "show", "find", "list", "start", "stop"
+  ],
+  "response_resolution_markers": [
+    "fixed",
+    "resolved",
+    "verified",
+    "completed",
+    "implemented",
+    "pushed",
+    "created",
+    "passed",
+    "here is",
+    "solution",
+    "root cause",
+    "configured"
+  ],
+  "response_unresolved_markers": [
+    "blocked",
+    "failed",
+    "cannot",
+    "unable",
+    "missing",
+    "error",
+    "still failing",
+    "not found",
+    "permission denied",
+    "rate limit"
+  ]
+}

@@ -1,0 +1,19 @@
+# session-org-brain
+
+Pure-stdlib Python 3.10+ framework for discovering coding agent harness sessions and chat exports, extracting directions, topics, ideas, repeated questions, and contentions with continuous 0-100 analog confidence (70 default usable floor), and building a combined graph and vector Org Brain in SQLite.
+
+## Key Files
+- `README.md`: Overview, 17 supported harness and export formats, CLI usage, and architecture.
+- `SKILL.md`: Agent skill guide and CLI reference.
+- `config/framework_grid.json`: Declarative NodeGrid axes, bounds, constraints, regimes, and state machines.
+- `config/harness_registry.json`: Declarative discovery paths, globs, and role maps for 17 formats.
+- `config/analysis_taxonomy.json`: Directive, idea, question, polarity, and 0-100 analog scoring definitions.
+- `config/redaction_rules.json`: Stealth character list and fail-closed secret/PII redaction patterns.
+- `src/session_org_brain/discovery.py`: Bounded read-only local and export discovery with format sniffing.
+- `src/session_org_brain/adapters.py`: 17 schema-aware session and export parsers.
+- `src/session_org_brain/analyzer.py`: 384-d deterministic embeddings, topic clustering, repeated questions, directions, ideas, contentions, and knowledge graph construction.
+- `src/session_org_brain/brain_store.py`: SQLite WAL combined graph and vector database with FTS5 and append-only SHA-256 receipts.
+- `src/session_org_brain/exporters.py`: Interactive offline HTML explorer, Markdown report, interlinked wiki, GraphML XML, and canonical JSON bundle.
+- `src/session_org_brain/mcp_server.py`: Pure-stdlib MCP server over stdio and localhost HTTP.
+- `src/session_org_brain/gates.py`: 8 mechanical conformance gates.
+- `server.json`: MCP server manifest.

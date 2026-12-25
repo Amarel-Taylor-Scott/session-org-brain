@@ -1,0 +1,56 @@
+[
+  {
+    "conversation_id": "demo-chatgpt-01",
+    "title": "Org Brain Architecture Planning",
+    "create_time": 1797764400,
+    "default_model_slug": "gpt-5.2",
+    "current_node": "n3",
+    "mapping": {
+      "n1": {
+        "id": "n1",
+        "parent": null,
+        "children": ["n2"],
+        "message": {
+          "author": {"role": "user"},
+          "create_time": 1797764400,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Our goal is to build an Org Brain that works across Codex, Claude Code, OpenCode, and ChatGPT exports. How do we prevent secret leaks during export?"
+            ]
+          }
+        }
+      },
+      "n2": {
+        "id": "n2",
+        "parent": "n1",
+        "children": ["n3"],
+        "message": {
+          "author": {"role": "assistant"},
+          "create_time": 1797764420,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Run deterministic regex and canonicalization checks fail-closed before indexing any turn into SQLite. Still blocked on deciding PII defaults."
+            ]
+          }
+        }
+      },
+      "n3": {
+        "id": "n3",
+        "parent": "n2",
+        "children": [],
+        "message": {
+          "author": {"role": "user"},
+          "create_time": 1797764500,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "We could create an offline interactive HTML graph viewer with an analog confidence slider. Never use local inference daemons."
+            ]
+          }
+        }
+      }
+    }
+  }
+]

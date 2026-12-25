@@ -1,0 +1,341 @@
+{
+  "schema_id": "universal.session_org_brain.framework_grid.v1",
+  "version": "1.0.0",
+  "generation": 1,
+  "default_regime": "default",
+  "ledger_states": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "pipeline_states": [
+    "initialized",
+    "discovered",
+    "ingested",
+    "redacted",
+    "analyzed",
+    "indexed",
+    "exported",
+    "verified"
+  ],
+  "pipeline_transitions": {
+    "initialized": [
+      "discovered"
+    ],
+    "discovered": [
+      "ingested"
+    ],
+    "ingested": [
+      "redacted"
+    ],
+    "redacted": [
+      "analyzed"
+    ],
+    "analyzed": [
+      "indexed"
+    ],
+    "indexed": [
+      "exported",
+      "verified"
+    ],
+    "exported": [
+      "verified"
+    ],
+    "verified": []
+  },
+  "axes": {
+    "default_usable_confidence_0_100": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 99,
+      "step": 5
+    },
+    "embedding_dimensions": {
+      "kind": "choice",
+      "choices": [
+        128,
+        256,
+        384,
+        512
+      ]
+    },
+    "max_discovery_depth": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 12,
+      "step": 1
+    },
+    "max_file_bytes": {
+      "kind": "integer_range",
+      "low": 1048576,
+      "high": 536870912,
+      "step": 1048576
+    },
+    "max_turns_per_session": {
+      "kind": "integer_range",
+      "low": 50,
+      "high": 50000,
+      "step": 50
+    },
+    "topic_cluster_similarity_0_100": {
+      "kind": "integer_range",
+      "low": 15,
+      "high": 90,
+      "step": 5
+    },
+    "repeated_question_similarity_0_100": {
+      "kind": "integer_range",
+      "low": 35,
+      "high": 95,
+      "step": 5
+    },
+    "min_repeated_question_occurrences": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 20,
+      "step": 1
+    },
+    "top_k_default": {
+      "kind": "integer_range",
+      "low": 3,
+      "high": 100,
+      "step": 1
+    },
+    "graph_max_hops": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 6,
+      "step": 1
+    },
+    "sqlite_busy_timeout_ms": {
+      "kind": "integer_range",
+      "low": 1000,
+      "high": 120000,
+      "step": 1000
+    },
+    "inference_mode": {
+      "kind": "choice",
+      "choices": [
+        "deterministic_zero_llm",
+        "cloud_openai_compat_https",
+        "cloud_anthropic_https"
+      ]
+    },
+    "local_inference_fallback": {
+      "kind": "boolean"
+    },
+    "redact_secrets_fail_closed": {
+      "kind": "boolean"
+    },
+    "redact_pii_addresses": {
+      "kind": "boolean"
+    },
+    "allow_unbounded_sqlite_stores": {
+      "kind": "boolean"
+    },
+    "auto_expand_margin_steps": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 5,
+      "step": 1
+    }
+  },
+  "constraints": [
+    {
+      "id": "no_local_inference_fallback",
+      "axis": "local_inference_fallback",
+      "must_equal": false
+    },
+    {
+      "id": "secrets_must_redact",
+      "axis": "redact_secrets_fail_closed",
+      "must_equal": true
+    }
+  ],
+  "regimes": {
+    "default": {
+      "default_usable_confidence_0_100": 70,
+      "embedding_dimensions": 384,
+      "max_discovery_depth": 6,
+      "max_file_bytes": 104857600,
+      "max_turns_per_session": 5000,
+      "topic_cluster_similarity_0_100": 25,
+      "repeated_question_similarity_0_100": 55,
+      "min_repeated_question_occurrences": 2,
+      "top_k_default": 12,
+      "graph_max_hops": 3,
+      "sqlite_busy_timeout_ms": 30000,
+      "inference_mode": "deterministic_zero_llm",
+      "local_inference_fallback": false,
+      "redact_secrets_fail_closed": true,
+      "redact_pii_addresses": false,
+      "allow_unbounded_sqlite_stores": true,
+      "auto_expand_margin_steps": 2
+    },
+    "strict_audit": {
+      "default_usable_confidence_0_100": 80,
+      "embedding_dimensions": 384,
+      "max_discovery_depth": 8,
+      "max_file_bytes": 209715200,
+      "max_turns_per_session": 10000,
+      "topic_cluster_similarity_0_100": 35,
+      "repeated_question_similarity_0_100": 60,
+      "min_repeated_question_occurrences": 2,
+      "top_k_default": 20,
+      "graph_max_hops": 4,
+      "sqlite_busy_timeout_ms": 60000,
+      "inference_mode": "deterministic_zero_llm",
+      "local_inference_fallback": false,
+      "redact_secrets_fail_closed": true,
+      "redact_pii_addresses": true,
+      "allow_unbounded_sqlite_stores": true,
+      "auto_expand_margin_steps": 2
+    },
+    "fast_triage": {
+      "default_usable_confidence_0_100": 60,
+      "embedding_dimensions": 256,
+      "max_discovery_depth": 4,
+      "max_file_bytes": 52428800,
+      "max_turns_per_session": 1000,
+      "topic_cluster_similarity_0_100": 20,
+      "repeated_question_similarity_0_100": 50,
+      "min_repeated_question_occurrences": 2,
+      "top_k_default": 8,
+      "graph_max_hops": 2,
+      "sqlite_busy_timeout_ms": 15000,
+      "inference_mode": "deterministic_zero_llm",
+      "local_inference_fallback": false,
+      "redact_secrets_fail_closed": true,
+      "redact_pii_addresses": false,
+      "allow_unbounded_sqlite_stores": true,
+      "auto_expand_margin_steps": 1
+    },
+    "deep_discovery": {
+      "default_usable_confidence_0_100": 65,
+      "embedding_dimensions": 512,
+      "max_discovery_depth": 10,
+      "max_file_bytes": 268435456,
+      "max_turns_per_session": 20000,
+      "topic_cluster_similarity_0_100": 20,
+      "repeated_question_similarity_0_100": 50,
+      "min_repeated_question_occurrences": 2,
+      "top_k_default": 25,
+      "graph_max_hops": 4,
+      "sqlite_busy_timeout_ms": 60000,
+      "inference_mode": "deterministic_zero_llm",
+      "local_inference_fallback": false,
+      "redact_secrets_fail_closed": true,
+      "redact_pii_addresses": false,
+      "allow_unbounded_sqlite_stores": true,
+      "auto_expand_margin_steps": 2
+    }
+  },
+  "constants": {
+    "allowed_numeric_literals": [
+      -1,
+      0,
+      1,
+      0.0,
+      1.0
+    ],
+    "analog_scale_min": 0,
+    "analog_scale_max": 100,
+    "json_indent": 2,
+    "digest_hex_length": 16,
+    "short_id_hex_length": 12,
+    "snippet_max_chars": 280,
+    "title_max_chars": 120,
+    "max_turn_text_chars": 24000,
+    "min_token_length": 3,
+    "max_keywords_per_item": 8,
+    "max_topics_reported": 32,
+    "max_directions_reported": 64,
+    "max_ideas_reported": 64,
+    "max_repeated_questions_reported": 48,
+    "max_contentions_reported": 32,
+    "max_sample_evidence_per_cluster": 5,
+    "max_graph_nodes_html": 160,
+    "max_graph_edges_html": 320,
+    "hybrid_vector_weight_pct": 45,
+    "hybrid_lexical_weight_pct": 35,
+    "hybrid_graph_weight_pct": 20,
+    "char_ngram_size": 3,
+    "word_bigram_weight": 2,
+    "word_unigram_weight": 3,
+    "char_ngram_weight": 1,
+    "ms_epoch_threshold": 1000000000000,
+    "http_default_port": 8766,
+    "http_timeout_seconds": 30,
+    "max_http_request_bytes": 2097152,
+    "cloud_max_tokens": 1200,
+    "cloud_max_items_prompt": 40,
+    "skip_dir_names": [
+      ".git",
+      "__pycache__",
+      ".pytest_cache",
+      "node_modules",
+      ".venv",
+      "venv",
+      "build",
+      "dist",
+      ".mypy_cache",
+      ".ruff_cache"
+    ],
+    "text_scan_extensions": [
+      ".py",
+      ".md",
+      ".json",
+      ".yml",
+      ".yaml",
+      ".toml",
+      ".txt",
+      ".sql",
+      ".html",
+      ".js",
+      ".css",
+      ".sh"
+    ],
+    "banned_token_sha256_digests": [
+      "197062da39da9388e27713c6a7752e767054074ca544606d54cff188f3872467",
+      "3d8049711c0c70671c85bab54e68a959b17a61bd44a049d50f07e3c10edbff0c",
+      "110599ccb008c6746985524be4ba99ff588fed6bc5c4d65d2a15b6a92eda16a7",
+      "adf27cc54e26ca64846f6b05e1b81338e2b1a14fb01b91e7589c73f4da87e3b7",
+      "d61d74587224c86ab5c17128e230fd06bd78ba5d2dbcedcbae22c3b89d378dde",
+      "39bcae4f93d4e3fcd034f146c6c54d1067221e6f83fe672170f96b86e0ef76d7",
+      "864b24fdae91ef938ba12b344c1652425531133b3194c9114475269e17257c47",
+      "66fddc1b1620781ce23b9754f7e50ee40d9f619cf6bc7423fa3d151dafb67306",
+      "95d8ca9e050028fbd52ffc3902e5ac82a853676e54f42a34276be78860588dcc",
+      "306acb22b76a6e3e9a2a771fd0d9c5af1fb18a521320711d6a0b2a4b446a6eaf"
+    ],
+    "banned_analog_phrase_sha256_digests": [
+      "72b6689cf49c7b5f53497442c5623bd23f6442134016c14430822da7dd450589",
+      "b71b43ec9bc9e9bd853d841bda12ef7a6ceff5d273e86d32eb58d53702594ad6",
+      "eb5b24bde4c3ff7e4492727451c97d81c59ca0cdcc03d8cf0cf109549ce7b543",
+      "13ed006dce2b0b1755c8db6474a43c6dc6cb58e3a27c7a304cc08038af605d9d",
+      "b58c5304b9713bbdb37f764375b1caf919a8e11899fcec4e3ce165e93e2f6a7f",
+      "63bff2967bfba687f80e4b0e0a4125d388a02242aec9dc6296a6ae05a9b8884b",
+      "3d41c5f283a0f45f8b6a6d21b74d4dec1ddcca57b3f523a87119f041d8ec98e6",
+      "5e1fee88adae6778fd53cabfcca94214a4aa433afe0af318b79417861949a5ef",
+      "463834bb0d119049447bc1473efbdd795ce6e8ca0b64bea62d7cea65c39a0ed4",
+      "b6e4cb8217b99281fbc5e4b09cecf0e59dfe8db72febdf7d82573afbe1b364e7"
+    ],
+    "cloud_adapter_slots": {
+      "cloud_openai_compat_https": {
+        "api_url_env": "SESSION_ORG_BRAIN_API_URL",
+        "api_key_env": "SESSION_ORG_BRAIN_API_KEY",
+        "model_env": "SESSION_ORG_BRAIN_MODEL",
+        "default_model": "gpt-5.2"
+      },
+      "cloud_anthropic_https": {
+        "api_url_env": "SESSION_ORG_BRAIN_ANTHROPIC_URL",
+        "api_key_env": "SESSION_ORG_BRAIN_ANTHROPIC_KEY",
+        "model_env": "SESSION_ORG_BRAIN_ANTHROPIC_MODEL",
+        "default_model": "claude-sonnet-4-5"
+      }
+    }
+  }
+}

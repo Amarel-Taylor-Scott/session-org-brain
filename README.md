@@ -1,0 +1,181 @@
+# Session Org Brain
+
+**Session Org Brain** discovers sessions and data exports across coding agents and AI harnesses, analyzes every prompt, turn, response, and tool event, and builds a unified **Org Brain**.
+
+Your Org Brain is a combined graph and vector database that supercharges your bots and agents with faster answers, smarter responses, and more value from the first run.
+
+Zero third-party Python dependencies. Pure Python 3.10+ standard library. Deterministic by default, with fail-closed secret redaction and continuous `0-100` analog confidence scoring (`70` default usable floor).
+
+## What It Does Automatically
+
+1. **Discovers Local Harnesses and Export Archives**
+   Bounded, read-only auto-discovery scans local agent stores and user-provided export folders or `.zip` archives across 17 registered formats.
+2. **Normalizes and Redacts Every Turn**
+   Applies Unicode NFKC canonicalization, strips invisible stealth characters, and redacts API keys, GitHub tokens, AWS keys, JWTs, Bearer tokens, and private key blocks fail-closed before anything enters the Org Brain.
+3. **Extracts Deep Multi-Harness Intelligence**
+   - **Directions and Standing Directives**: constraints, strategic goals, architecture rules, and operating rules with earliest-to-latest provenance.
+   - **Topics and Concept Clusters**: TF-IDF weighted keywords paired with deterministic 384-d signed-hash embeddings and session coherence scoring.
+   - **Ideas and Proposals**: product concepts, prototypes, and architectural explorations harvested from user prompts.
+   - **Repeated Questions and Recurring Friction**: clusters semantically or lexically repeated questions across sessions and harnesses, tracking resolved vs unresolved counts.
+   - **Direction Contentions and Shifts**: flags opposing directives sharing core concepts with continuous `0-100` analog confidence.
+   - **Tool and Harness Telemetry**: session counts, turn depth, harness coverage, and most-invoked tools.
+4. **Persists a Combined Graph and Vector Database**
+   Stores sessions, FTS5 full-text indexes, 384-d vectors, typed knowledge graph nodes and edges, and an append-only SHA-256 receipt chain inside one portable SQLite file (`WAL` mode, multi-writer safe, never deletes prior records).
+5. **Exports Everywhere and Serves MCP**
+   Generates an offline interactive HTML Org Brain explorer, a plain-word Markdown intelligence dossier, an interlinked Obsidian-compatible Markdown wiki, standard GraphML XML, canonical sorted JSON, and a pure-stdlib MCP server (`stdio` and localhost `http`).
+
+## Supported Harnesses and Export Formats (17)
+
+| Harness / Export | Adapter | Default Discovery / Input |
+|---|---|---|
+| OpenAI Codex CLI and App | `codex_jsonl` | `~/.codex/sessions/**/*.jsonl`, `~/.codex/history.jsonl` |
+| Anthropic Claude Code | `claude_code_jsonl` | `~/.claude/projects/**/*.jsonl`, `~/.claude/history.jsonl` |
+| OpenCode (v1 and v2 schemas) | `opencode_sqlite` | `~/.local/share/opencode/opencode.db` |
+| Antigravity CLI and IDE | `antigravity_jsonl` | `~/.gemini/antigravity-cli/brain/*/transcript.jsonl`, `history.jsonl` |
+| Gemini CLI | `gemini_cli_json` | `~/.gemini/tmp/*/chats/*.json` |
+| Goose Agent | `goose_sqlite` | `~/.local/share/goose/sessions/sessions.db` |
+| Hermes Agent | `hermes_sqlite` | `~/.hermes/state.db` |
+| Pi Coding Agent | `pi_jsonl` | `~/.pi/agent/sessions/**/*.jsonl` |
+| OpenClaw Agent | `openclaw_jsonl` | `~/.openclaw/agents/*/sessions/*.jsonl` |
+| Cursor IDE | `cursor_vscdb` | `state.vscdb` (`cursorDiskKV` and `ItemTable`) |
+| Cline and Roo Code | `cline_json` | `tasks/*/api_conversation_history.json`, `ui_messages.json` |
+| Continue.dev | `continue_json` | `~/.continue/sessions/*.json` |
+| Aider | `aider_markdown` | `.aider.chat.history.md` |
+| ChatGPT Data Export | `chatgpt_export` | `conversations.json` or `.zip` export archive |
+| Claude.ai Data Export | `claude_web_export` | `conversations.json` or `.zip` export archive |
+| Gemini Takeout Export | `gemini_takeout` | `MyActivity.json` or `.zip` export archive |
+| Generic Chat Transcripts | `generic_transcript` | Standard messages `.json`, `.jsonl`, or `.md` |
+
+## Architecture
+
+```text
+Local Harnesses (~/.codex, ~/.claude, ~/.local/share/opencode, ...)
+   + Export Archives (ChatGPT .zip, Claude.ai .zip, Gemini Takeout, JSONL, MD)
+        |
+        v
+  [ discovery.py ]  Bounded read-only discovery & format sniffing
+        |
+        v
+  [ adapters.py ]   17 schema-aware parsers + NFKC & fail-closed secret firewall
+        |
+        v
+  [ analyzer.py ]   384-d deterministic embeddings, directions, topics, ideas,
+                    repeated questions, contentions, typed knowledge graph
+        |
+        v
+  [ brain_store.py ] SQLite combined graph and vector database + FTS5 + SHA-256 receipts
+        |
+        +---> [ exporters.py ]  HTML Explorer | Markdown Dossier | Wiki | GraphML | JSON
+        +---> [ mcp_server.py ] MCP stdio / localhost HTTP for Codex, Claude Code, OpenCode
+```
+
+## Quick Start
+
+Install from source (Python 3.10+, zero external dependencies):
+
+```bash
+pip install -e .
+```
+
+### 1. Discover Local Harnesses and Exports (Read-Only)
+
+```bash
+session-org-brain discover
+session-org-brain discover --export ./examples/sample_exports
+```
+
+### 2. Build Your Org Brain and All Exports in One Command
+
+```bash
+session-org-brain build \
+  --db ./org_brain.sqlite \
+  --export ./examples/sample_exports \
+  --report-md ./ORG_BRAIN_REPORT.md \
+  --html ./org_brain_explorer.html \
+  --wiki-dir ./org_brain_wiki \
+  --graphml ./org_brain.graphml \
+  --json-out ./org_brain_bundle.json
+```
+
+To run strictly against exported archives without scanning local home directories:
+
+```bash
+session-org-brain build \
+  --no-local \
+  --export ./examples/sample_exports \
+  --db ./demo_brain.sqlite \
+  --html ./demo_explorer.html
+```
+
+### 3. Query the Combined Graph and Vector Database
+
+```bash
+session-org-brain query --db ./org_brain.sqlite --query "deterministic configuration grid" --min-confidence 70
+session-org-brain insights --db ./org_brain.sqlite --kind repeated_question --min-confidence 65
+session-org-brain insights --db ./org_brain.sqlite --kind direction --min-confidence 70
+session-org-brain insights --db ./org_brain.sqlite --kind contention --min-confidence 60
+session-org-brain graph --db ./org_brain.sqlite --node-id harness:codex --max-hops 3
+session-org-brain stats --db ./org_brain.sqlite
+session-org-brain receipts --db ./org_brain.sqlite
+```
+
+### 4. Connect to Any Coding Agent Over MCP
+
+Run the pure-stdlib MCP server over `stdio`:
+
+```bash
+session-org-brain serve-mcp --transport stdio
+```
+
+Exposed MCP tools:
+- `session_brain_discover`
+- `session_brain_build`
+- `session_brain_query`
+- `session_brain_traverse`
+- `session_brain_insights`
+- `session_brain_stats`
+- `session_brain_receipts`
+- `session_brain_grid_status`
+
+## Configuration Grid and Regimes
+
+Every threshold, dimension, similarity floor, depth cap, byte budget, and timeout lives in declarative JSON files under `config/`:
+
+- `config/framework_grid.json`: `NodeGrid` axes, bounds, constraints, explicit `pipeline_states` and `pipeline_transitions`, `GridLedger` lifecycle (`represented -> applicable -> proposed -> dispatched -> evaluated -> verified -> promoted`), and 4 built-in regimes (`default`, `strict_audit`, `fast_triage`, `deep_discovery`).
+- `config/harness_registry.json`: discovery roots, globs, environment overrides, and role aliases for all 17 formats.
+- `config/analysis_taxonomy.json`: directive patterns, idea markers, question starters, polarity lists, stopwords, and continuous `0-100` analog scoring weights.
+- `config/redaction_rules.json`: stealth codepoints, secret firewall patterns, optional PII rules, and disallowed local inference daemon patterns.
+
+Override the active regime on any command:
+
+```bash
+session-org-brain grid-status --regime strict_audit
+session-org-brain build --db ./audit_brain.sqlite --regime strict_audit --no-local --export ./examples/sample_exports
+```
+
+## Optional Cloud Synthesis Slot (Zero Local Daemons)
+
+By default, `inference_mode` is `deterministic_zero_llm`: the full framework runs offline with zero API keys and zero local model daemons. If an operator explicitly switches a custom grid cell to `cloud_openai_compat_https` or `cloud_anthropic_https` and passes `--cloud-synthesis`, only `https://` endpoints configured via environment variables are permitted. Local loopback inference endpoints are rejected fail-closed.
+
+## Safety and Mechanical Verification
+
+Run the test suite and all 8 mechanical conformance gates:
+
+```bash
+PYTHONPATH=src python3 -m pytest -q
+PYTHONPATH=src python3 -m session_org_brain conformance --root .
+```
+
+The 8 mechanical gates verify:
+1. `ZeroHardcodedValuesAstGate`: zero bare numeric literals outside `{-1, 0, 1, 0.0, 1.0}` in `src/session_org_brain/*.py`.
+2. `StdlibOnlyImportGate`: zero third-party imports in `src/session_org_brain/*.py`.
+3. `DomainAgnosticNamingGate`: zero industry-coupled symbols or filenames.
+4. `ZeroEmDashGate`: zero em dashes across repository files.
+5. `AbsoluteHomePathGate`: zero machine-specific home directory literals.
+6. `SecretFirewallGate`: zero leaked tokens or credentials in the repository.
+7. `AnalogEpistemicLanguageGate`: continuous `0-100` analog epistemic wording throughout.
+8. `NoLocalOllamaGate`: zero references to local loopback inference endpoints.
+
+## License
+
+MIT License. See `LICENSE` and `ATTRIBUTION_AND_PRIOR_ART.md`.
