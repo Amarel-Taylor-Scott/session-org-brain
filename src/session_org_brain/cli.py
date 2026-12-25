@@ -29,6 +29,13 @@ from .exporters import (
 )
 from .gates import run_all_gates
 from .grid_runtime import NodeGrid, load_grid
+from .investigation_eval import (
+    InvestigationScenario,
+    ModelTrialResult,
+    export_investigation_eval_pack,
+    grade_llm_response,
+    summarize_evaluation_suite,
+)
 from .mcp_server import serve_http, serve_stdio
 from .narrative_signals import (
     analyze_document_corpus,
@@ -122,6 +129,16 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     p_nar.add_argument("--out-dir", required=True, help="Output directory for narrative intelligence report, timeline, CSV matrix, challenges, Bits, and HTML explorer.")
     p_nar.add_argument("--regime", default=None)
     p_nar.set_defaults(handler="analyze_documents")
+
+    p_eval = sub.add_parser(
+        "grade-evals",
+        help="Grade a JSONL multi-window investigation scenario suite and LLM responses across 6 continuous 0-100 axes, then expand failure-driven mutations.",
+    )
+    p_eval.add_argument("--scenarios", required=True, help="JSONL file of InvestigationScenario records.")
+    p_eval.add_argument("--responses", required=True, help="JSONL file of {scenario_id, model_id, response_text, elapsed_seconds} records.")
+    p_eval.add_argument("--out-dir", required=True, help="Output directory for benchmark report, prompt library, expanded JSONL, and HTML explorer.")
+    p_eval.add_argument("--regime", default=None)
+    p_eval.set_defaults(handler="grade_evals")
 
     p_query = sub.add_parser("query", help="Hybrid graph and vector query across the Org Brain.")
     p_query.add_argument("--db", required=True)
@@ -388,6 +405,78 @@ def main(argv: list[str] | None = None) -> int:
                 "genre_counts": report.genre_counts,
                 "challenge_scenarios": len(report.challenge_scenarios),
                 "intel_bits": len(report.intel_bits),
+                "files": files,
+            },
+            grid,
+        )
+        return 0
+
+    if handler == "grade_evals":
+        sc_lines = Path(args.scenarios).read_text(encoding="utf-8").splitlines()
+        scenarios: list[InvestigationScenario] = []
+        for raw_line in sc_lines:
+            if not raw_line.strip():
+                continue
+            obj = json.loads(raw_line)
+            scenarios.append(
+                InvestigationScenario(
+                    scenario_id=str(obj["scenario_id"]),
+                    case_id=str(obj.get("case_id", "")),
+                    case_title=str(obj.get("case_title", "")),
+                    window_type=str(obj.get("window_type", "W1_end_to_end_dossier")),
+                    window_label=str(obj.get("window_label", "")),
+                    title=str(obj.get("title", "")),
+                    system_prompt=str(obj.get("system_prompt", "")),
+                    user_prompt=str(obj.get("user_prompt", "")),
+                    context_excerpt=str(obj.get("context_excerpt", "")),
+                    required_facts=tuple(str(x) for x in obj.get("required_facts", [])),
+                    required_signals=tuple(str(x) for x in obj.get("required_signals", [])),
+                    forbidden_facts=tuple(str(x) for x in obj.get("forbidden_facts", [])),
+                    expects_abstention=bool(obj.get("expects_abstention", False)),
+                    requires_benign_alternatives=bool(obj.get("requires_benign_alternatives", True)),
+                    difficulty=str(obj.get("difficulty", "standard")),
+                    tags=tuple(str(x) for x in obj.get("tags", [])),
+                )
+            )
+        sc_map = {s.scenario_id: s for s in scenarios}
+        trials: list[ModelTrialResult] = []
+        resp_lines = Path(args.responses).read_text(encoding="utf-8").splitlines()
+        for idx, raw_line in enumerate(resp_lines):
+            if not raw_line.strip():
+                continue
+            obj = json.loads(raw_line)
+            sid = str(obj.get("scenario_id", ""))
+            sc = sc_map.get(sid)
+            if sc is None:
+                continue
+            text = str(obj.get("response_text", ""))
+            grade = grade_llm_response(sc, text, regime=args.regime)
+            trials.append(
+                ModelTrialResult(
+                    trial_id=f"tr_{idx}_{sid}",
+                    scenario_id=sid,
+                    case_id=sc.case_id,
+                    window_type=sc.window_type,
+                    model_id=str(obj.get("model_id", "unknown_model")),
+                    provider=str(obj.get("provider", "offline_replay")),
+                    elapsed_seconds=float(obj.get("elapsed_seconds", 0.0)),
+                    status=str(obj.get("status", "ok")),
+                    response_text=text,
+                    error_message=str(obj.get("error_message", "")),
+                    grade=grade,
+                )
+            )
+        report = summarize_evaluation_suite(scenarios, trials, grid=grid, regime=args.regime)
+        files = export_investigation_eval_pack(report, scenarios, args.out_dir, grid=grid)
+        _print_json(
+            {
+                "report_sha256": report.report_sha256,
+                "scenario_count": report.scenario_count,
+                "trial_count": report.trial_count,
+                "expanded_scenarios": len(report.expanded_scenarios),
+                "model_summaries": report.model_summaries,
+                "window_summaries": report.window_summaries,
+                "failure_tag_counts": report.failure_tag_counts,
                 "files": files,
             },
             grid,

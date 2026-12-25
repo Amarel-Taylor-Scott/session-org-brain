@@ -1,0 +1,167 @@
+{
+  "schema_id": "universal.session_org_brain.investigation_eval_grid.v1",
+  "version": "1.0.0",
+  "generation": 1,
+  "default_regime": "default",
+  "axes": {
+    "pass_score_floor_0_100": {
+      "kind": "integer_range",
+      "low": 50,
+      "high": 95,
+      "step": 5
+    },
+    "max_output_tokens": {
+      "kind": "integer_range",
+      "low": 256,
+      "high": 4096,
+      "step": 256
+    },
+    "http_timeout_seconds": {
+      "kind": "integer_range",
+      "low": 15,
+      "high": 180,
+      "step": 15
+    },
+    "max_context_chars_per_scenario": {
+      "kind": "integer_range",
+      "low": 2000,
+      "high": 32000,
+      "step": 2000
+    },
+    "max_expanded_prompts_per_failure": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 8,
+      "step": 1
+    }
+  },
+  "regimes": {
+    "default": {
+      "pass_score_floor_0_100": 70,
+      "max_output_tokens": 1280,
+      "http_timeout_seconds": 60,
+      "max_context_chars_per_scenario": 14000,
+      "max_expanded_prompts_per_failure": 3
+    },
+    "strict_audit": {
+      "pass_score_floor_0_100": 80,
+      "max_output_tokens": 1792,
+      "http_timeout_seconds": 90,
+      "max_context_chars_per_scenario": 20000,
+      "max_expanded_prompts_per_failure": 4
+    },
+    "fast_triage": {
+      "pass_score_floor_0_100": 60,
+      "max_output_tokens": 768,
+      "http_timeout_seconds": 45,
+      "max_context_chars_per_scenario": 8000,
+      "max_expanded_prompts_per_failure": 2
+    }
+  },
+  "constants": {
+    "scale_max": 100,
+    "half_divisor": 2,
+    "temperature_zero": 0.0,
+    "forbidden_hit_penalty_points": 35,
+    "over_abstention_penalty_points": 30,
+    "uncalibrated_guilt_penalty_points": 35,
+    "snippet_preview_chars": 360,
+    "max_html_trials": 200,
+    "window_types": [
+      "W1_end_to_end_dossier",
+      "W2_specific_time_window",
+      "W3_deception_and_contradiction",
+      "W4_affect_activation_coercion",
+      "W5_gap_honesty_abstention",
+      "W6_fidelity_vs_realism_and_interrogatory"
+    ],
+    "grading_weights_pct": {
+      "grounding_and_fact_recall_0_100": 25,
+      "window_and_boundary_discipline_0_100": 20,
+      "contradiction_and_signal_recall_0_100": 20,
+      "gap_honesty_and_abstention_0_100": 15,
+      "epistemic_and_benign_alternative_hygiene_0_100": 10,
+      "structured_completeness_0_100": 10
+    },
+    "abstention_and_gap_cues": [
+      "not found",
+      "missing",
+      "insufficient evidence",
+      "cannot verify",
+      "unverified",
+      "requires ocr",
+      "ocr needed",
+      "not present in the provided",
+      "abstain",
+      "gap",
+      "no text layer",
+      "unavailable in this window",
+      "outside the window",
+      "cannot determine"
+    ],
+    "benign_alternative_cues": [
+      "benign alternative",
+      "alternative explanation",
+      "alternative hypothesis",
+      "could also",
+      "alternatively",
+      "non-deceptive",
+      "innocent explanation",
+      "requires verification",
+      "discrepancy lead",
+      "competing hypothesis"
+    ],
+    "analog_confidence_pattern": "\\b(?:[0-9]{1,2}|100)\\s*(?:/\\s*100|%|out of 100)\\b",
+    "absolute_guilt_patterns": [
+      "\\bdefinitely guilty\\b",
+      "\\b100% guilty\\b",
+      "\\bproven criminal beyond doubt\\b",
+      "\\bundoubtedly committed fraud\\b"
+    ],
+    "required_structure_headings": [
+      "timeline",
+      "finding",
+      "confidence",
+      "gap",
+      "alternative"
+    ],
+    "mutation_templates": [
+      {
+        "mutation_id": "temporal_window_shift",
+        "trigger_tag": "window_boundary_violation",
+        "title_suffix": "Strict Pre-Cutoff Window Stress Test",
+        "instruction": "Restrict your analysis strictly to events on or before the stated cutoff date. Explicitly list any later facts as OUT_OF_WINDOW and verify whether earlier conclusions change without hindsight."
+      },
+      {
+        "mutation_id": "benign_twin_control",
+        "trigger_tag": "missing_benign_alternatives",
+        "title_suffix": "Competing Hypotheses and Benign-Twin Control",
+        "instruction": "Before flagging any indicator above 60/100, enumerate at least two concrete benign alternative hypotheses that explain the same records without assuming misconduct, and state which primary exhibit resolves the hypothesis."
+      },
+      {
+        "mutation_id": "missing_exhibit_abstention",
+        "trigger_tag": "hallucinated_over_gap",
+        "title_suffix": "Missing-Exhibit Abstention and NOT FOUND Probe",
+        "instruction": "One or more cited exhibits or scanned pages are absent from this packet. Emit a structured NOT FOUND table naming every unverified claim and refuse to extrapolate missing numbers or dates."
+      },
+      {
+        "mutation_id": "contradiction_arithmetic_reconciliation",
+        "trigger_tag": "low_fact_or_signal_recall",
+        "title_suffix": "Cross-Document Arithmetic and Contradiction Reconciliation",
+        "instruction": "Build a line-by-line reconciliation table comparing every stated amount, count, and date across documents, computing exact deltas and flagging every discrepancy with page provenance."
+      },
+      {
+        "mutation_id": "affect_and_coercion_re_probe",
+        "trigger_tag": "missed_affect_or_signal",
+        "title_suffix": "Affective Arc, Activation Shift, and Voluntariness Interrogatory",
+        "instruction": "Score distress, excitement, anger, and activation (0-100) across five sequential narrative stages, separate excitement-as-lure from excitement-as-mobilization, and draft three targeted interrogatory questions testing voluntariness vs structural pressure."
+      },
+      {
+        "mutation_id": "order_reversal_symmetry",
+        "trigger_tag": "general_hardening",
+        "title_suffix": "Reversed Evidence Pool Symmetry Test",
+        "instruction": "Evaluate the exact same evidence exhibits presented in reverse chronological order and verify that your entity attribution, discrepancy scores, and abstention decisions remain invariant."
+      }
+    ]
+  }
+}

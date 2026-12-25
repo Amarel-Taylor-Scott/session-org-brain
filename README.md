@@ -161,7 +161,18 @@ session-org-brain analyze-documents \
 
 Outputs: `NARRATIVE_INTELLIGENCE_REPORT.md`, `MASTER_TIMELINE.md`, `FIDELITY_VS_REALISM_MATRIX.csv`, `narrative_intelligence.json`, `narrative_challenge_benchmark.jsonl`, `narrative_bits.jsonl`, and `narrative_explorer.html`.
 
-### 7. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
+### 7. Multi-Window Cloud LLM Investigation Benchmarks and Failure-Driven Expansion
+
+Evaluate remote HTTPS cloud LLMs (zero local daemons) across 6 investigation window archetypes (`W1_end_to_end_dossier`, `W2_specific_time_window`, `W3_deception_and_contradiction`, `W4_affect_activation_coercion`, `W5_gap_honesty_abstention`, `W6_fidelity_vs_realism_and_interrogatory`), grade every trial deterministically across 6 continuous `0-100` analog dimensions, and automatically synthesize hardened follow-up stress tests from every observed model gap:
+
+```bash
+session-org-brain grade-evals \
+  --scenarios ./scenarios.jsonl \
+  --responses ./model_responses.jsonl \
+  --out-dir ./eval_pack
+```
+
+### 8. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
 
 Zero third-party packages across all four languages:
 
@@ -179,7 +190,7 @@ g++ -O3 -std=c++17 runtimes/cpp/fast_session_scanner.cpp -o /tmp/fast_session_sc
 /tmp/fast_session_scanner examples/sample_exports/codex_demo_rollout.jsonl
 ```
 
-### 8. Connect to Any Coding Agent Over MCP
+### 9. Connect to Any Coding Agent Over MCP
 
 Run the pure-stdlib MCP server over `stdio`:
 
@@ -208,6 +219,7 @@ Every threshold, dimension, similarity floor, depth cap, byte budget, and timeou
 - `config/analysis_taxonomy.json`: directive patterns, idea markers, question starters, polarity lists, stopwords, and continuous `0-100` analog scoring weights.
 - `config/document_adapter_grid.json`: declarative page/section limits, OCR-page coverage thresholds, genre rules, and redaction-marker patterns for PDF, DOCX, PPTX, and text dossiers.
 - `config/narrative_signal_grid.json`: declarative lexicons, weights, and thresholds for 5-phase story arcs, timelines, continuous `0-100` feelings/activation/excitement modeling, statement classes, deception indicators with benign alternatives, and dual-axis Fidelity vs. Realism calibration.
+- `config/investigation_eval_grid.json`: declarative 6-axis `0-100` LLM grading weights, temporal-window leakage penalties, abstention rules, and failure-driven mutation templates for multi-window investigation suites.
 - `config/redaction_rules.json`: stealth codepoints, secret firewall patterns, optional PII rules, and disallowed local inference daemon patterns.
 
 Override the active regime on any command:
