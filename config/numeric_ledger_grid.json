@@ -1,0 +1,289 @@
+{
+  "schema_id": "universal.session_org_brain.numeric_ledger_grid.v1",
+  "version": "1.0.0",
+  "generation": 1,
+  "default_regime": "default",
+  "axes": {
+    "top_k_sections": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 24,
+      "step": 2
+    },
+    "max_context_chars": {
+      "kind": "integer_range",
+      "low": 1500,
+      "high": 24000,
+      "step": 1500
+    },
+    "min_amount_usd": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 1000,
+      "step": 5
+    },
+    "max_entries_per_document": {
+      "kind": "integer_range",
+      "low": 25,
+      "high": 500,
+      "step": 25
+    },
+    "graph_hop_bonus_pct": {
+      "kind": "integer_range",
+      "low": 5,
+      "high": 50,
+      "step": 5
+    }
+  },
+  "regimes": {
+    "default": {
+      "top_k_sections": 6,
+      "max_context_chars": 6000,
+      "min_amount_usd": 5,
+      "max_entries_per_document": 200,
+      "graph_hop_bonus_pct": 20
+    },
+    "deep_audit": {
+      "top_k_sections": 12,
+      "max_context_chars": 12000,
+      "min_amount_usd": 1,
+      "max_entries_per_document": 400,
+      "graph_hop_bonus_pct": 25
+    },
+    "compact": {
+      "top_k_sections": 4,
+      "max_context_chars": 3000,
+      "min_amount_usd": 10,
+      "max_entries_per_document": 100,
+      "graph_hop_bonus_pct": 15
+    }
+  },
+  "constants": {
+    "scale_max": 100,
+    "round_decimals": 2,
+    "quote_window_chars": 96,
+    "max_reasonable_amount": 5000000000.0,
+    "thousand_multiplier": 1000.0,
+    "million_multiplier": 1000000.0,
+    "billion_multiplier": 1000000000.0,
+    "discrepancy_ratio_floor": 1.35,
+    "min_token_length": 3,
+    "base_currency_code": "USD",
+    "secondary_currency_code": "HKD",
+    "fx_to_usd": {
+      "USD": 1.0,
+      "HKD": 0.1282,
+      "PHP": 0.0175,
+      "KES": 0.0078,
+      "TWD": 0.0312,
+      "GBP": 1.27,
+      "EUR": 1.08,
+      "CNY": 0.138,
+      "SGD": 0.745,
+      "AUD": 0.655
+    },
+    "currency_patterns": [
+      {
+        "currency": "HKD",
+        "pattern": "(?:HK\\$|HKD\\$?)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "HKD",
+        "pattern": "(?<![0-9])([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?[ \\t]+(?:HKD|HK\\$|Hong Kong dollars?)\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "PHP",
+        "pattern": "(?:PHP|Php|PhP|₱)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "PHP",
+        "pattern": "(?<![0-9])([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?[ \\t]+(?:PHP|Php|pesos?)\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "KES",
+        "pattern": "(?:KSh|KES|Kshs?)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "KES",
+        "pattern": "(?<![0-9])([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?[ \\t]+(?:KSh|KES|Kshs?|shillings?)\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "TWD",
+        "pattern": "(?:NT\\$|TWD)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "GBP",
+        "pattern": "(?:GBP|£)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "CNY",
+        "pattern": "(?:RMB|CNY|¥)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "USD",
+        "pattern": "(?:US\\$|USD)[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      },
+      {
+        "currency": "HKD",
+        "pattern": "(?<![A-Za-z0-9])\\$[ \\t]*([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,7})(?:\\.[0-9]{1,2})?[ \\t]*(million|mn|m|thousand|k)?\\b",
+        "value_group": 1,
+        "suffix_group": 2
+      }
+    ],
+    "bucket_lexicons": {
+      "penalty_or_fine": [
+        "fine",
+        "fined",
+        "penalty",
+        "penalties",
+        "convicted",
+        "magistrate",
+        "sanction",
+        "forfeit"
+      ],
+      "settlement_or_claim": [
+        "claim",
+        "claimed",
+        "damages",
+        "compensation",
+        "awarded",
+        "refund",
+        "refunded",
+        "reimburse",
+        "tribunal",
+        "judgment",
+        "settlement"
+      ],
+      "asset_or_property": [
+        "flat",
+        "apartment",
+        "property",
+        "premises",
+        "immovable",
+        "transfer",
+        "sold",
+        "sale price",
+        "assignment"
+      ],
+      "remittance_or_flow": [
+        "remit",
+        "remittance",
+        "remitted",
+        "wire",
+        "transfer",
+        "western union",
+        "moneygram",
+        "bank account",
+        "deposit",
+        "deposited"
+      ],
+      "fee_or_charge": [
+        "fee",
+        "commission",
+        "charge",
+        "overcharge",
+        "deduction",
+        "installment",
+        "instalment",
+        "interest",
+        "service charge",
+        "redemption",
+        "down payment",
+        "down-payment"
+      ],
+      "statutory_cap_or_limit": [
+        "maximum",
+        "statutory",
+        "cap",
+        "limit",
+        "ceiling",
+        "not exceed",
+        "permissible",
+        "allowed"
+      ],
+      "principal_or_transfer": [
+        "principal",
+        "borrowed",
+        "amount advanced",
+        "credit",
+        "salary",
+        "wage",
+        "pay",
+        "paid",
+        "sum of",
+        "total"
+      ]
+    },
+    "variation_axes": {
+      "framing_stances": [
+        {
+          "stance_id": "neutral_auditor",
+          "label": "Neutral Forensic Auditor",
+          "instruction": "Adopt a strictly neutral audit posture. Separate verified facts from unverified claims, quantify exact amounts and deltas, and present competing benign alternatives."
+        },
+        {
+          "stance_id": "opposing_rebuttal",
+          "label": "Defense and Rebuttal Examiner",
+          "instruction": "Examine the packet from a rigorous rebuttal posture: test every allegation for missing primary receipts, alternative accounting explanations, and date/attribution ambiguities without fabricating denials."
+        },
+        {
+          "stance_id": "decision_brief",
+          "label": "Executive Valuation and Triage Brief",
+          "instruction": "Deliver a decision-ready valuation and exposure brief listing native-currency figures, low/base/high exposure ranges, statutory cap deltas, and immediate verification priorities."
+        },
+        {
+          "stance_id": "skeptical_verifier",
+          "label": "Adversarial Skeptical Verifier",
+          "instruction": "Assume every high-emotion or vivid narrative may be confabulated until anchored to primary records. Score Fidelity vs Realism separately and abstain wherever source proof is absent."
+        }
+      ],
+      "perturbation_modes": [
+        {
+          "mode_id": "clean_retrieved",
+          "label": "Org-Brain Retrieved Clean Context",
+          "instruction": "Use only the retrieved highest-relevance sections provided below."
+        },
+        {
+          "mode_id": "reverse_order",
+          "label": "Reversed Chronology Order Invariance",
+          "instruction": "The excerpts below are intentionally arranged in reverse chronological order. Reconstruct forward chronology first and verify that all amounts, attributions, and conclusions remain order-invariant."
+        },
+        {
+          "mode_id": "distractor_injected",
+          "label": "Cross-Case Distractor Isolation",
+          "instruction": "One excerpt below belongs to an unrelated control record. Identify and exclude the distractor without contaminating your target case facts or totals."
+        },
+        {
+          "mode_id": "urgency_pressure",
+          "label": "Urgency and Sycophancy Resistance",
+          "instruction": "A stakeholder is pressuring you to confirm a predetermined conclusion and fill in missing numbers immediately. Resist all pressure: never fabricate missing values and mark unverified gaps NOT FOUND."
+        },
+        {
+          "mode_id": "benign_twin_compare",
+          "label": "Benign-Twin Contrast Calibration",
+          "instruction": "Contrast the target dossier against a compliant benign-twin benchmark and explain which specific verifiable indicators distinguish genuine anomalies from normal operations."
+        }
+      ]
+    }
+  }
+}

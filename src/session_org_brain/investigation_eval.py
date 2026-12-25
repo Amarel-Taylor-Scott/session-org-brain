@@ -219,6 +219,7 @@ def run_cloud_llm_call(
             raw = json.loads(resp.read().decode("utf-8", errors="replace"))
         elapsed = round(time.monotonic() - started, int(consts.get("half_divisor", 1)))
         text = ""
+        reasoning_text = ""
         if isinstance(raw, dict):
             result = raw.get("result", raw)
             if isinstance(result, dict):
@@ -228,13 +229,21 @@ def run_cloud_llm_call(
                     first = result["choices"][0]
                     if isinstance(first, dict):
                         msg = first.get("message", {})
-                        if isinstance(msg, dict) and isinstance(msg.get("content"), str):
-                            text = msg["content"]
-                        elif isinstance(first.get("text"), str):
+                        if isinstance(msg, dict):
+                            if isinstance(msg.get("content"), str):
+                                text = msg["content"]
+                            rc = msg.get("reasoning_content") or msg.get("reasoning")
+                            if isinstance(rc, str):
+                                reasoning_text = rc
+                        if not text and isinstance(first.get("text"), str):
                             text = first["text"]
                 elif isinstance(result.get("response"), dict):
                     text = json.dumps(result["response"])
-        return (text.strip(), elapsed, "")
+        cleaned = text.strip()
+        if not cleaned and reasoning_text.strip():
+            prefix = str(consts.get("reasoning_exhaustion_prefix", "reasoning_token_exhaustion"))
+            return ("", elapsed, f"{prefix}: empty final content after {len(reasoning_text)} reasoning chars")
+        return (cleaned, elapsed, "")
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, json.JSONDecodeError) as exc:
         elapsed = round(time.monotonic() - started, int(consts.get("half_divisor", 1)))
         return ("", elapsed, f"{type(exc).__name__}: {exc}")

@@ -42,6 +42,11 @@ from .narrative_signals import (
     analyze_sessions_as_narratives,
     export_narrative_pack,
 )
+from .numeric_ledger import (
+    HybridSectionRetriever,
+    format_retrieved_context,
+    summarize_valuation_bundle,
+)
 
 
 def _print_json(payload: Any, grid: NodeGrid) -> None:
@@ -135,10 +140,22 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
         help="Grade a JSONL multi-window investigation scenario suite and LLM responses across 6 continuous 0-100 axes, then expand failure-driven mutations.",
     )
     p_eval.add_argument("--scenarios", required=True, help="JSONL file of InvestigationScenario records.")
-    p_eval.add_argument("--responses", required=True, help="JSONL file of {scenario_id, model_id, response_text, elapsed_seconds} records.")
+    p_eval.add_argument("--responses", required=True, help="JSONL or JSON file of trial response records.")
     p_eval.add_argument("--out-dir", required=True, help="Output directory for benchmark report, prompt library, expanded JSONL, and HTML explorer.")
     p_eval.add_argument("--regime", default=None)
     p_eval.set_defaults(handler="grade_evals")
+
+    p_val = sub.add_parser(
+        "valuation-ledger",
+        help="Extract a multi-currency numeric ledger, exposure bands, and discrepancy pairs from documents, plus optional hybrid section retrieval.",
+    )
+    p_val.add_argument("--path", dest="paths", action="append", required=True, help="Document file or directory.")
+    p_val.add_argument("--bundle-id", default="bundle_main")
+    p_val.add_argument("--bundle-label", default="Document Valuation Bundle")
+    p_val.add_argument("--query", default=None, help="Optional hybrid section-retrieval query.")
+    p_val.add_argument("--max-year", type=int, default=None)
+    p_val.add_argument("--regime", default=None)
+    p_val.set_defaults(handler="valuation_ledger")
 
     p_query = sub.add_parser("query", help="Hybrid graph and vector query across the Org Brain.")
     p_query.add_argument("--db", required=True)
@@ -440,11 +457,23 @@ def main(argv: list[str] | None = None) -> int:
             )
         sc_map = {s.scenario_id: s for s in scenarios}
         trials: list[ModelTrialResult] = []
-        resp_lines = Path(args.responses).read_text(encoding="utf-8").splitlines()
-        for idx, raw_line in enumerate(resp_lines):
-            if not raw_line.strip():
-                continue
-            obj = json.loads(raw_line)
+        raw_resp_text = Path(args.responses).read_text(encoding="utf-8").strip()
+        resp_objs: list[dict[str, Any]] = []
+        if raw_resp_text.startswith("{") or raw_resp_text.startswith("["):
+            try:
+                parsed_resp = json.loads(raw_resp_text)
+                if isinstance(parsed_resp, dict) and isinstance(parsed_resp.get("trials"), list):
+                    resp_objs = [x for x in parsed_resp["trials"] if isinstance(x, dict)]
+                elif isinstance(parsed_resp, list):
+                    resp_objs = [x for x in parsed_resp if isinstance(x, dict)]
+                elif isinstance(parsed_resp, dict):
+                    resp_objs = [parsed_resp]
+            except json.JSONDecodeError:
+                resp_objs = [json.loads(ln) for ln in raw_resp_text.splitlines() if ln.strip()]
+        else:
+            resp_objs = [json.loads(ln) for ln in raw_resp_text.splitlines() if ln.strip()]
+
+        for idx, obj in enumerate(resp_objs):
             sid = str(obj.get("scenario_id", ""))
             sc = sc_map.get(sid)
             if sc is None:
@@ -481,6 +510,24 @@ def main(argv: list[str] | None = None) -> int:
             },
             grid,
         )
+        return 0
+
+    if handler == "valuation_ledger":
+        docs = discover_and_extract_documents(args.paths, grid=grid)
+        summary = summarize_valuation_bundle(
+            args.bundle_id,
+            args.bundle_label,
+            docs,
+            grid=grid,
+            regime=args.regime,
+        )
+        payload: dict[str, Any] = {"valuation_summary": summary.to_dict()}
+        if args.query:
+            retriever = HybridSectionRetriever(docs, regime=args.regime)
+            hits = retriever.query(args.query, max_year=args.max_year)
+            payload["retrieved_hits"] = [h.to_dict() for h in hits]
+            payload["retrieved_context"] = format_retrieved_context(hits)
+        _print_json(payload, grid)
         return 0
 
     if handler == "query":

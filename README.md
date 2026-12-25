@@ -161,18 +161,31 @@ session-org-brain analyze-documents \
 
 Outputs: `NARRATIVE_INTELLIGENCE_REPORT.md`, `MASTER_TIMELINE.md`, `FIDELITY_VS_REALISM_MATRIX.csv`, `narrative_intelligence.json`, `narrative_challenge_benchmark.jsonl`, `narrative_bits.jsonl`, and `narrative_explorer.html`.
 
-### 7. Multi-Window Cloud LLM Investigation Benchmarks and Failure-Driven Expansion
+### 7. Multi-Window Cloud LLM Investigation Benchmarks, Reasoning Regimes, and Variation Matrices
 
-Evaluate remote HTTPS cloud LLMs (zero local daemons) across 6 investigation window archetypes (`W1_end_to_end_dossier`, `W2_specific_time_window`, `W3_deception_and_contradiction`, `W4_affect_activation_coercion`, `W5_gap_honesty_abstention`, `W6_fidelity_vs_realism_and_interrogatory`), grade every trial deterministically across 6 continuous `0-100` analog dimensions, and automatically synthesize hardened follow-up stress tests from every observed model gap:
+Evaluate remote HTTPS cloud LLMs (zero local daemons) across 6 investigation window archetypes (`W1_end_to_end_dossier`, `W2_specific_time_window`, `W3_deception_and_contradiction`, `W4_affect_activation_coercion`, `W5_gap_honesty_abstention`, `W6_fidelity_vs_realism_and_interrogatory`), including dedicated `reasoning_audit` budgets (`max_output_tokens=3072`) with explicit `reasoning_token_exhaustion` detection, grade every trial deterministically across 6 continuous `0-100` analog dimensions, and automatically expand both failure-driven mutations and systematic framing-stance / perturbation variation matrices:
 
 ```bash
 session-org-brain grade-evals \
   --scenarios ./scenarios.jsonl \
   --responses ./model_responses.jsonl \
-  --out-dir ./eval_pack
+  --out-dir ./eval_pack \
+  --regime reasoning_audit
 ```
 
-### 8. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
+### 8. Multi-Currency Numeric Valuation Ledgers and Hybrid Multi-Hop Section Retrieval
+
+Extract provenance-anchored multi-currency amounts (`HKD`, `USD`, `PHP`, `KES`, `TWD`, `GBP`, `EUR`, `CNY`, `SGD`, `AUD`) with proximity-weighted semantic buckets, normalized `low / base / high` exposure ranges, statutory cap-overage multiples, and cross-document numeric discrepancy pairs, plus hybrid TF-IDF and cross-document entity-graph (`[GRAPH_HOP]`) section retrieval with date-window filtering:
+
+```bash
+session-org-brain valuation-ledger \
+  --path ./examples/sample_exports \
+  --bundle-id audit_bundle \
+  --query "statutory cap fine transfer" \
+  --regime deep_audit
+```
+
+### 9. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
 
 Zero third-party packages across all four languages:
 
@@ -190,7 +203,7 @@ g++ -O3 -std=c++17 runtimes/cpp/fast_session_scanner.cpp -o /tmp/fast_session_sc
 /tmp/fast_session_scanner examples/sample_exports/codex_demo_rollout.jsonl
 ```
 
-### 9. Connect to Any Coding Agent Over MCP
+### 10. Connect to Any Coding Agent Over MCP
 
 Run the pure-stdlib MCP server over `stdio`:
 
@@ -219,7 +232,8 @@ Every threshold, dimension, similarity floor, depth cap, byte budget, and timeou
 - `config/analysis_taxonomy.json`: directive patterns, idea markers, question starters, polarity lists, stopwords, and continuous `0-100` analog scoring weights.
 - `config/document_adapter_grid.json`: declarative page/section limits, OCR-page coverage thresholds, genre rules, and redaction-marker patterns for PDF, DOCX, PPTX, and text dossiers.
 - `config/narrative_signal_grid.json`: declarative lexicons, weights, and thresholds for 5-phase story arcs, timelines, continuous `0-100` feelings/activation/excitement modeling, statement classes, deception indicators with benign alternatives, and dual-axis Fidelity vs. Realism calibration.
-- `config/investigation_eval_grid.json`: declarative 6-axis `0-100` LLM grading weights, temporal-window leakage penalties, abstention rules, and failure-driven mutation templates for multi-window investigation suites.
+- `config/investigation_eval_grid.json`: declarative 6-axis `0-100` LLM grading weights, `reasoning_audit` token budgets, temporal-window leakage penalties, abstention rules, and failure-driven mutation templates for multi-window investigation suites.
+- `config/numeric_ledger_grid.json`: declarative multi-currency extraction patterns, FX normalization map, semantic bucket lexicons, hybrid graph-hop retrieval weights, and framing/perturbation variation matrix axes.
 - `config/redaction_rules.json`: stealth codepoints, secret firewall patterns, optional PII rules, and disallowed local inference daemon patterns.
 
 Override the active regime on any command:
