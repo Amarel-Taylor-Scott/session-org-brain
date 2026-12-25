@@ -155,6 +155,13 @@ def _sniff_json_object(obj: Any) -> tuple[str, str]:
             return ("chatgpt_export", "chatgpt_export")
         if _PEEK_KEY_CLAUDE_WEB in obj:
             return ("claude_web_export", "claude_web_export")
+        if (
+            ("participants" in obj and "messages" in obj and "thread_path" in obj)
+            or "comments_v2" in obj
+            or "group_posts_v2" in obj
+            or "group_comments_v2" in obj
+        ):
+            return ("meta_export", "meta_export")
         if "history" in obj and isinstance(obj["history"], list):
             return ("continue_dev", "continue_json")
         if "messages" in obj and isinstance(obj["messages"], list):
@@ -195,6 +202,16 @@ def sniff_source_format(path: Path) -> tuple[str, str]:
         try:
             with zipfile.ZipFile(path, "r") as zf:
                 names = sorted(zf.namelist())
+                for member in names:
+                    low = member.lower()
+                    if (
+                        "activity_across_facebook/" in low
+                        or "your_facebook_activity/" in low
+                        or "messages/inbox/" in low
+                        or "posts/profile_posts" in low
+                        or "posts/your_posts" in low
+                    ):
+                        return ("meta_export", "meta_export")
                 for member in names:
                     low = member.lower()
                     if low.endswith(".json") and "conversations" in low:

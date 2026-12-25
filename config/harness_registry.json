@@ -199,6 +199,16 @@
       "priority": 32
     },
     {
+      "harness_id": "meta_export",
+      "display_name": "Meta Profile, Page, Group, and Messenger Export",
+      "adapter": "meta_export",
+      "kind": "export_archive",
+      "env_roots": ["META_EXPORT_DIR"],
+      "default_paths": [],
+      "globs": ["facebook-*.zip", "*message_*.json", "*profile_posts*.json"],
+      "priority": 33
+    },
+    {
       "harness_id": "generic_export",
       "display_name": "Generic Transcript Export",
       "adapter": "generic_transcript",
@@ -228,5 +238,20 @@
     "toolresult": "tool",
     "function": "tool"
   },
-  "supported_export_extensions": [".json", ".jsonl", ".zip", ".db", ".sqlite", ".sqlite3", ".vscdb", ".md"]
+  "supported_export_extensions": [".json", ".jsonl", ".zip", ".db", ".sqlite", ".sqlite3", ".vscdb", ".md"],
+  "meta_excluded_path_markers": [
+    "security_and_login_information",
+    "browser_cookies",
+    "login_protection",
+    "ads_information",
+    "your_devices",
+    "contact_info",
+    "contacts_sync",
+    "passwords",
+    "messaging_settings",
+    "messenger_active_status",
+    "navigation_bar",
+    "likes_and_reactions",
+    "followers/"
+  ]
 }

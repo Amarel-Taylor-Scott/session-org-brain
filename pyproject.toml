@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "session-org-brain"
-version = "0.2.0"
+version = "0.3.0"
 description = "Pure-stdlib framework that discovers coding agent harness sessions and chat exports, then builds a combined graph and vector Org Brain with continuous 0-100 analog confidence."
 readme = "README.md"
 license = "MIT"

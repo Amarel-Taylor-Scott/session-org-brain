@@ -24,6 +24,7 @@ from .grid_runtime import NodeGrid, load_grid
 from .models import CanonicalSession, CanonicalTurn, DiscoveredSource, ToolEvent
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_BLOCK_RE = re.compile(r"</(?:div|p|li|tr|h[1-6]|br)>", re.IGNORECASE)
 _MD_ROLE_RE = re.compile(r"^#{1,6}\s*(user|human|prompt|assistant|model|ai|system)\b[:\s-]*$", re.IGNORECASE)
 
 
@@ -1106,7 +1107,218 @@ def _parse_claude_web_export(path: Path, role_aliases: dict[str, str], grid: Nod
 
 
 def _strip_html(raw: str) -> str:
-    return html.unescape(_HTML_TAG_RE.sub(" ", raw)).strip()
+    spaced = _HTML_BLOCK_RE.sub("\n", raw)
+    return html.unescape(_HTML_TAG_RE.sub(" ", spaced)).strip()
+
+
+def _fix_meta_mojibake(text: str) -> str:
+    if not text:
+        return ""
+    try:
+        return text.encode("latin1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
+
+
+def _is_meta_excluded(member_path: str, excluded_markers: tuple[str, ...]) -> bool:
+    low = member_path.lower()
+    return any(marker in low for marker in excluded_markers)
+
+
+def _extract_meta_post_items(obj: Any) -> list[tuple[str, Any]]:
+    extracted: list[tuple[str, Any]] = []
+    if isinstance(obj, list):
+        for entry in obj:
+            if not isinstance(entry, dict):
+                continue
+            ts = entry.get("timestamp") or entry.get("creation_timestamp")
+            parts: list[str] = []
+            if isinstance(entry.get("title"), str) and entry["title"].strip():
+                parts.append(_fix_meta_mojibake(entry["title"]))
+            for ditem in entry.get("data", []) if isinstance(entry.get("data"), list) else []:
+                if isinstance(ditem, dict):
+                    if isinstance(ditem.get("post"), str) and ditem["post"].strip():
+                        parts.append(_fix_meta_mojibake(ditem["post"]))
+                    cmt = ditem.get("comment")
+                    if isinstance(cmt, dict) and isinstance(cmt.get("comment"), str):
+                        parts.append(_fix_meta_mojibake(cmt["comment"]))
+                        if not ts and cmt.get("timestamp"):
+                            ts = cmt["timestamp"]
+            for att in entry.get("attachments", []) if isinstance(entry.get("attachments"), list) else []:
+                if not isinstance(att, dict):
+                    continue
+                for adata in att.get("data", []) if isinstance(att.get("data"), list) else []:
+                    if not isinstance(adata, dict):
+                        continue
+                    ext = adata.get("external_context")
+                    if isinstance(ext, dict) and ext.get("url"):
+                        parts.append(str(ext["url"]))
+                    med = adata.get("media")
+                    if isinstance(med, dict):
+                        for k in ("title", "description"):
+                            if isinstance(med.get(k), str) and med[k].strip():
+                                parts.append(_fix_meta_mojibake(med[k]))
+            body = "\n".join(dict.fromkeys(p.strip() for p in parts if p.strip()))
+            if body:
+                extracted.append((body, ts))
+    elif isinstance(obj, dict):
+        for key in ("comments_v2", "group_posts_v2", "group_comments_v2", "posts", "groups_joined_v2"):
+            if isinstance(obj.get(key), list):
+                extracted.extend(_extract_meta_post_items(obj[key]))
+        if isinstance(obj.get("description"), str) and obj["description"].strip():
+            extracted.append(
+                (_fix_meta_mojibake(obj["description"]), obj.get("last_modified_timestamp"))
+            )
+    return extracted
+
+
+def _parse_meta_json_member(
+    parsed: Any,
+    *,
+    member_name: str,
+    source_path: str,
+    grid: NodeGrid,
+) -> list[_DraftSession]:
+    if isinstance(parsed, dict) and isinstance(parsed.get("messages"), list):
+        thread_title = _fix_meta_mojibake(str(parsed.get("title") or Path(member_name).parent.name))
+        thread_id = str(parsed.get("thread_path") or member_name)
+        draft = _DraftSession(
+            raw_session_id=thread_id,
+            harness_id="meta_export",
+            adapter="meta_export",
+            source_path=source_path,
+            title=thread_title,
+        )
+        raw_msgs = list(parsed["messages"])
+        raw_msgs.reverse()
+        for msg in raw_msgs:
+            if not isinstance(msg, dict):
+                continue
+            sender = _fix_meta_mojibake(str(msg.get("sender_name") or ""))
+            parts: list[str] = []
+            if isinstance(msg.get("content"), str) and msg["content"].strip():
+                parts.append(_fix_meta_mojibake(msg["content"]))
+            share = msg.get("share")
+            if isinstance(share, dict):
+                if isinstance(share.get("share_text"), str) and share["share_text"].strip():
+                    parts.append(_fix_meta_mojibake(share["share_text"]))
+                if isinstance(share.get("link"), str) and share["link"].strip():
+                    parts.append(str(share["link"]))
+            body = "\n".join(parts).strip()
+            if not body:
+                continue
+            role = "user" if sender and sender.lower() == thread_title.lower() else "assistant"
+            if not thread_title or not sender:
+                role = "user"
+            draft.turns.append(
+                _DraftTurn(
+                    role=role,
+                    text=body,
+                    timestamp_utc=normalize_timestamp(msg.get("timestamp_ms") or msg.get("timestamp"), grid=grid),
+                )
+            )
+        return [draft] if draft.turns else []
+
+    post_items = _extract_meta_post_items(parsed)
+    if not post_items:
+        return []
+    draft = _DraftSession(
+        raw_session_id=member_name,
+        harness_id="meta_export",
+        adapter="meta_export",
+        source_path=source_path,
+        title=Path(member_name).stem.replace("_", " "),
+    )
+    for body, raw_ts in post_items:
+        draft.turns.append(
+            _DraftTurn(
+                role="user",
+                text=body,
+                timestamp_utc=normalize_timestamp(raw_ts, grid=grid),
+            )
+        )
+    return [draft]
+
+
+def _parse_meta_html_member(
+    raw_html: str,
+    *,
+    member_name: str,
+    source_path: str,
+    grid: NodeGrid,
+) -> list[_DraftSession]:
+    cleaned = _strip_html(raw_html)
+    lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+    min_len = int(grid.const("min_token_length"))
+    meaningful = [ln for ln in lines if len(ln) > min_len]
+    if not meaningful:
+        return []
+    draft = _DraftSession(
+        raw_session_id=member_name,
+        harness_id="meta_export",
+        adapter="meta_export",
+        source_path=source_path,
+        title=Path(member_name).stem.replace("_", " "),
+    )
+    draft.turns.append(_DraftTurn(role="user", text="\n".join(meaningful)))
+    return [draft]
+
+
+def _parse_meta_export(path: Path, grid: NodeGrid) -> list[_DraftSession]:
+    registry = load_harness_registry()
+    excluded = tuple(str(m).lower() for m in registry.get("meta_excluded_path_markers", []))
+    allowed_folders = ("messages/", "posts/", "comments_and_reactions/", "groups/", "pages/")
+    drafts: list[_DraftSession] = []
+
+    if path.suffix.lower() == ".zip":
+        with zipfile.ZipFile(path, "r") as zf:
+            for member in sorted(zf.namelist()):
+                low = member.lower()
+                if member.endswith("/") or _is_meta_excluded(low, excluded):
+                    continue
+                if not any(folder in low for folder in allowed_folders):
+                    continue
+                if low.endswith(".json"):
+                    try:
+                        parsed = json.loads(zf.read(member).decode("utf-8", errors="replace"))
+                    except json.JSONDecodeError:
+                        continue
+                    drafts.extend(
+                        _parse_meta_json_member(
+                            parsed,
+                            member_name=member,
+                            source_path=str(path),
+                            grid=grid,
+                        )
+                    )
+                elif low.endswith(".html"):
+                    raw_html = zf.read(member).decode("utf-8", errors="replace")
+                    drafts.extend(
+                        _parse_meta_html_member(
+                            raw_html,
+                            member_name=member,
+                            source_path=str(path),
+                            grid=grid,
+                        )
+                    )
+        return drafts
+
+    if path.suffix.lower() == ".json":
+        parsed = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        return _parse_meta_json_member(
+            parsed,
+            member_name=path.name,
+            source_path=str(path),
+            grid=grid,
+        )
+    if path.suffix.lower() == ".html":
+        return _parse_meta_html_member(
+            path.read_text(encoding="utf-8", errors="replace"),
+            member_name=path.name,
+            source_path=str(path),
+            grid=grid,
+        )
+    return []
 
 
 def _parse_gemini_takeout(path: Path, grid: NodeGrid) -> list[_DraftSession]:
@@ -1529,6 +1741,8 @@ def ingest_source(
             drafts = _parse_claude_web_export(path, role_aliases, active)
         elif adapter == "gemini_takeout":
             drafts = _parse_gemini_takeout(path, active)
+        elif adapter == "meta_export":
+            drafts = _parse_meta_export(path, active)
         else:
             drafts = _parse_generic_transcript(path, role_aliases, active)
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, sqlite3.Error):

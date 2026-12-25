@@ -375,3 +375,68 @@ def test_generic_archive_zip_messages_jsonl_and_multi_chat_json(tmp_path: Path) 
     assert len(sessions) == 2
     assert any("provenance" in s.turns[0].text for s in sessions)
     assert any("accessible" in s.turns[0].text for s in sessions)
+
+
+def test_meta_export_json_html_mojibake_and_cookie_firewall(tmp_path: Path) -> None:
+    meta_zip = tmp_path / "facebook-demo-2026-12-25.zip"
+    mojibake_apostrophe = "What\u00e2\u0080\u0099s the pricing and how do I sign up?"
+    share_url = "https://example.org/docs"
+    with zipfile.ZipFile(meta_zip, "w") as zf:
+        zf.writestr(
+            "this_profile's_activity_across_facebook/messages/inbox/thread_1/message_1.json",
+            json.dumps(
+                {
+                    "title": "Customer Demo",
+                    "thread_path": "inbox/thread_1",
+                    "participants": [{"name": "Customer Demo"}, {"name": "Page Owner"}],
+                    "messages": [
+                        {
+                            "sender_name": "Page Owner",
+                            "timestamp_ms": 1797764420000,
+                            "content": "Here is the link and verified answer.",
+                            "share": {"link": share_url},
+                        },
+                        {
+                            "sender_name": "Customer Demo",
+                            "timestamp_ms": 1797764400000,
+                            "content": mojibake_apostrophe,
+                        },
+                    ],
+                }
+            ),
+        )
+        zf.writestr(
+            "this_profile's_activity_across_facebook/groups/posts_in_groups.json",
+            json.dumps(
+                {
+                    "group_posts_v2": [
+                        {
+                            "timestamp": 1797764500,
+                            "data": [{"post": "Always verify links before posting in groups."}],
+                        }
+                    ]
+                }
+            ),
+        )
+        zf.writestr(
+            "security_and_login_information/browser_cookies.html",
+            "<html><body>c_user=secret_cookie_value_must_never_ingest</body></html>",
+        )
+        zf.writestr(
+            "this_profile's_activity_across_facebook/posts/profile_posts_1.html",
+            "<html><body><div>Always publish reproducible updates for readers.</div></body></html>",
+        )
+
+    sources = discover_export_paths([meta_zip])
+    assert len(sources) == 1
+    assert sources[0].harness_id == "meta_export"
+    assert sources[0].adapter == "meta_export"
+
+    sessions = ingest_sources(sources)
+    assert len(sessions) == 3
+    all_text = "\n".join(t.text for s in sessions for t in s.turns)
+    assert "What's the pricing" in all_text or "What\u2019s the pricing" in all_text
+    assert share_url in all_text
+    assert "Always verify links before posting" in all_text
+    assert "Always publish reproducible updates" in all_text
+    assert "secret_cookie_value_must_never_ingest" not in all_text

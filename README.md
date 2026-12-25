@@ -24,7 +24,7 @@ Zero third-party Python dependencies. Pure Python 3.10+ standard library. Determ
 5. **Exports Everywhere and Serves MCP**
    Generates an offline interactive HTML Org Brain explorer, a plain-word Markdown intelligence dossier, an interlinked Obsidian-compatible Markdown wiki, standard GraphML XML, canonical sorted JSON, and a pure-stdlib MCP server (`stdio` and localhost `http`).
 
-## Supported Harnesses and Export Formats (17)
+## Supported Harnesses and Export Formats (18)
 
 | Harness / Export | Adapter | Default Discovery / Input |
 |---|---|---|
@@ -44,7 +44,8 @@ Zero third-party Python dependencies. Pure Python 3.10+ standard library. Determ
 | ChatGPT Data Export | `chatgpt_export` | `conversations.json` or `.zip` export archive |
 | Claude.ai Data Export | `claude_web_export` | `conversations.json` or `.zip` export archive |
 | Gemini Takeout Export | `gemini_takeout` | `MyActivity.json` or `.zip` export archive |
-| Generic Chat Transcripts | `generic_transcript` | Standard messages `.json`, `.jsonl`, or `.md` |
+| Meta Profile, Page, Group, and Messenger Export | `meta_export` | `facebook-*.zip` (JSON and HTML; cookies and security files excluded fail-closed) |
+| Generic Chat Transcripts | `generic_transcript` | Standard messages `.json`, `.jsonl`, `.zip`, or `.md` |
 
 ## Architecture
 
