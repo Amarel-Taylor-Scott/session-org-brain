@@ -424,7 +424,7 @@ def test_meta_export_json_html_mojibake_and_cookie_firewall(tmp_path: Path) -> N
         )
         zf.writestr(
             "this_profile's_activity_across_facebook/posts/profile_posts_1.html",
-            "<html><body><div>Always publish reproducible updates for readers.</div></body></html>",
+            "<html><head><style>body{color:#111;padding:12px;margin:8px;}</style></head><body><div>Always publish reproducible updates for readers.</div></body></html>",
         )
 
     sources = discover_export_paths([meta_zip])
@@ -439,4 +439,5 @@ def test_meta_export_json_html_mojibake_and_cookie_firewall(tmp_path: Path) -> N
     assert share_url in all_text
     assert "Always verify links before posting" in all_text
     assert "Always publish reproducible updates" in all_text
+    assert "padding:12px" not in all_text
     assert "secret_cookie_value_must_never_ingest" not in all_text

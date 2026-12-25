@@ -23,6 +23,7 @@ from .discovery import load_harness_registry, sniff_source_format
 from .grid_runtime import NodeGrid, load_grid
 from .models import CanonicalSession, CanonicalTurn, DiscoveredSource, ToolEvent
 
+_HTML_STYLE_SCRIPT_RE = re.compile(r"<(?:style|script)\b[^>]*>[\s\S]*?</(?:style|script)>", re.IGNORECASE)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _HTML_BLOCK_RE = re.compile(r"</(?:div|p|li|tr|h[1-6]|br)>", re.IGNORECASE)
 _MD_ROLE_RE = re.compile(r"^#{1,6}\s*(user|human|prompt|assistant|model|ai|system)\b[:\s-]*$", re.IGNORECASE)
@@ -1107,7 +1108,8 @@ def _parse_claude_web_export(path: Path, role_aliases: dict[str, str], grid: Nod
 
 
 def _strip_html(raw: str) -> str:
-    spaced = _HTML_BLOCK_RE.sub("\n", raw)
+    no_css = _HTML_STYLE_SCRIPT_RE.sub(" ", raw)
+    spaced = _HTML_BLOCK_RE.sub("\n", no_css)
     return html.unescape(_HTML_TAG_RE.sub(" ", spaced)).strip()
 
 
