@@ -30,6 +30,9 @@ from .models import (
 _TAXONOMY_FILENAME = "analysis_taxonomy.json"
 _REDACTION_FILENAME = "redaction_rules.json"
 _WORD_RE = re.compile(r"[a-z0-9][a-z0-9_\-]{1,}")
+_URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+_PASTED_TAG_RE = re.compile(r"\[Pasted text[^\]]*\]", re.IGNORECASE)
+_HEX_BLOB_RE = re.compile(r"^[0-9a-f\-]{16,}$")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
 
 
@@ -50,14 +53,23 @@ def clamp_analog(score: float, grid: NodeGrid) -> int:
     return rounded
 
 
-def tokenize_terms(text: str, *, stopwords: set[str], min_len: int) -> list[str]:
-    """Extract normalized domain-agnostic keywords from text."""
+def tokenize_terms(
+    text: str,
+    *,
+    stopwords: set[str],
+    min_len: int,
+    max_len: int | None = None,
+) -> list[str]:
+    """Extract normalized domain-agnostic keywords from text, filtering URLs and opaque blobs."""
+    stripped = _URL_RE.sub(" ", _PASTED_TAG_RE.sub(" ", text))
     tokens: list[str] = []
-    for raw in _WORD_RE.findall(text.lower()):
+    for raw in _WORD_RE.findall(stripped.lower()):
         cleaned = raw.strip("_-")
         if len(cleaned) < min_len:
             continue
-        if cleaned.isdigit():
+        if max_len is not None and len(cleaned) > max_len:
+            continue
+        if cleaned.isdigit() or _HEX_BLOB_RE.match(cleaned):
             continue
         if cleaned in stopwords:
             continue
@@ -75,6 +87,7 @@ def embed_text(
     """Build a deterministic L2-normalized signed feature-hash vector using pure stdlib."""
     active = grid if grid is not None else load_grid()
     min_len = int(active.const("min_token_length"))
+    max_len = int(active.const("max_token_length"))
     ngram_size = int(active.const("char_ngram_size"))
     unigram_w = float(active.const("word_unigram_weight"))
     bigram_w = float(active.const("word_bigram_weight"))
@@ -85,7 +98,7 @@ def embed_text(
     if not text.strip():
         return vec
 
-    tokens = tokenize_terms(text, stopwords=stops, min_len=min_len)
+    tokens = tokenize_terms(text, stopwords=stops, min_len=min_len, max_len=max_len)
     features: list[tuple[str, float]] = []
     for tok in tokens:
         features.append((f"w:{tok}", unigram_w))
@@ -178,6 +191,7 @@ def _extract_directions_and_ideas(
     min_chars = int(weights["min_signal_chars"])
     max_chars = int(weights["max_signal_chars"])
     min_tok_len = int(grid.const("min_token_length"))
+    max_tok_len = int(grid.const("max_token_length"))
     max_kw = int(grid.const("max_keywords_per_item"))
 
     compiled_directions: list[tuple[str, str, list[re.Pattern[str]]]] = []
@@ -199,7 +213,7 @@ def _extract_directions_and_ideas(
             if turn.role != "user":
                 continue
             for sentence in _split_sentences(turn.text, min_chars=min_chars, max_chars=max_chars):
-                terms = tokenize_terms(sentence, stopwords=stopwords, min_len=min_tok_len)
+                terms = tokenize_terms(sentence, stopwords=stopwords, min_len=min_tok_len, max_len=max_tok_len)
                 if not terms:
                     continue
                 norm_key = " ".join(sorted(set(terms))[:max_kw])
@@ -369,6 +383,7 @@ def _extract_repeated_questions(
     min_chars = int(weights["min_signal_chars"])
     max_chars = int(weights["max_signal_chars"])
     min_tok_len = int(grid.const("min_token_length"))
+    max_tok_len = int(grid.const("max_token_length"))
     embed_dim = int(cell["embedding_dimensions"])
     sim_threshold = float(cell["repeated_question_similarity_0_100"]) / float(grid.const("analog_scale_max"))
     min_occ = int(cell["min_repeated_question_occurrences"])
@@ -390,7 +405,7 @@ def _extract_repeated_questions(
                 is_q = sentence.endswith("?") or (first_word in starters and "?" in sentence)
                 if not is_q:
                     continue
-                terms = set(tokenize_terms(sentence, stopwords=stopwords, min_len=min_tok_len))
+                terms = set(tokenize_terms(sentence, stopwords=stopwords, min_len=min_tok_len, max_len=max_tok_len))
                 if not terms:
                     continue
                 vec = embed_text(sentence, dimensions=embed_dim, grid=grid, stopwords=stopwords)
@@ -501,6 +516,7 @@ def _extract_topics(
 ) -> tuple[TopicCluster, ...]:
     weights = taxonomy["confidence_weights"]
     min_tok_len = int(grid.const("min_token_length"))
+    max_tok_len = int(grid.const("max_token_length"))
     max_kw = int(grid.const("max_keywords_per_item"))
     embed_dim = int(cell["embedding_dimensions"])
     sim_threshold = float(cell["topic_cluster_similarity_0_100"]) / float(grid.const("analog_scale_max"))
@@ -515,7 +531,7 @@ def _extract_topics(
     for session in sessions:
         user_texts = [t.text for t in session.turns if t.role == "user" and t.text]
         combined_text = "\n".join(user_texts) if user_texts else "\n".join(t.text for t in session.turns if t.text)
-        tokens = tokenize_terms(combined_text, stopwords=stopwords, min_len=min_tok_len)
+        tokens = tokenize_terms(combined_text, stopwords=stopwords, min_len=min_tok_len, max_len=max_tok_len)
         if not tokens:
             continue
         unique_tokens = set(tokens)

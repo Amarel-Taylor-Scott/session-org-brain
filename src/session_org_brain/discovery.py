@@ -194,8 +194,8 @@ def sniff_source_format(path: Path) -> tuple[str, str]:
     if suffix == ".zip":
         try:
             with zipfile.ZipFile(path, "r") as zf:
-                names = zf.namelist()
-                for member in sorted(names):
+                names = sorted(zf.namelist())
+                for member in names:
                     low = member.lower()
                     if low.endswith(".json") and "conversations" in low:
                         raw = zf.read(member).decode("utf-8", errors="replace")
@@ -203,9 +203,13 @@ def sniff_source_format(path: Path) -> tuple[str, str]:
                         return _sniff_json_object(parsed)
                     if low.endswith(".json") and ("myactivity" in low or "gemini" in low):
                         return ("gemini_takeout", "gemini_takeout")
+                for member in names:
+                    low = member.lower()
+                    if low.endswith(".jsonl") or low.endswith(".json"):
+                        return ("generic_export", "generic_transcript")
         except (OSError, zipfile.BadZipFile, json.JSONDecodeError):
             return ("generic_export", "generic_transcript")
-        return ("chatgpt_export", "chatgpt_export")
+        return ("generic_export", "generic_transcript")
     if suffix == ".md":
         if "aider" in name_lower:
             return ("aider", "aider_markdown")

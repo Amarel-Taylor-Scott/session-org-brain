@@ -308,3 +308,70 @@ def test_fail_closed_secret_redaction_and_stealth_char_scrubbing(tmp_path: Path)
     assert "[REDACTED:API_KEY]" in turn.text
     assert "\u200b" not in turn.text
     assert turn.secret_redactions == 2
+
+
+def test_millisecond_timestamps_and_provider_access_keys(tmp_path: Path) -> None:
+    fake_ak = "ak_" + "vendor" + "_" + ("Aa11Bb22Cc" * 3)
+    fake_rapi = "a1b2c3d4e5" + "msh" + ("1234567890abcdef" * 1) + "p123456" + "jsn" + "abcdef123456"
+    hist = tmp_path / "history.jsonl"
+    hist.write_text(
+        json.dumps(
+            {
+                "display": f"Always scrub {fake_ak} and {fake_rapi}",
+                "project": "/work/demo",
+                "sessionId": "cc_ms_test",
+                "timestamp": 1797764400000,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    sources = discover_export_paths([hist])
+    sessions = ingest_sources(sources)
+    assert len(sessions) == 1
+    turn = sessions[0].turns[0]
+    assert turn.timestamp_utc.startswith("2026-12-20T"), f"Bad timestamp: {turn.timestamp_utc}"
+    assert fake_ak not in turn.text
+    assert fake_rapi not in turn.text
+    assert "[REDACTED:ACCESS_KEY]" in turn.text
+    assert "[REDACTED:RAPIDAPI_KEY]" in turn.text
+    assert turn.secret_redactions == 2
+
+
+def test_generic_archive_zip_messages_jsonl_and_multi_chat_json(tmp_path: Path) -> None:
+    archive_a = tmp_path / "visible_bundle.zip"
+    with zipfile.ZipFile(archive_a, "w") as zf:
+        zf.writestr("manifest.json", json.dumps({"schema": "archive.v1"}))
+        zf.writestr(
+            "messages.jsonl",
+            json.dumps(
+                {
+                    "thread": "thr_1",
+                    "source": "chatgpt",
+                    "role": "user",
+                    "body": "Always preserve provenance across archive zips.",
+                    "when": "2026-12-20T12:00:00Z",
+                }
+            )
+            + "\n",
+        )
+
+    archive_b = tmp_path / "design_chats.zip"
+    with zipfile.ZipFile(archive_b, "w") as zf:
+        zf.writestr(
+            "design_chats/chat1.json",
+            json.dumps(
+                {
+                    "uuid": "dc_1",
+                    "title": "Design Review",
+                    "created_at": "2026-12-20T13:00:00Z",
+                    "messages": [{"role": "user", "content": "Keep layout clean and accessible."}],
+                }
+            ),
+        )
+
+    sources = discover_export_paths([archive_a, archive_b])
+    sessions = ingest_sources(sources)
+    assert len(sessions) == 2
+    assert any("provenance" in s.turns[0].text for s in sessions)
+    assert any("accessible" in s.turns[0].text for s in sessions)

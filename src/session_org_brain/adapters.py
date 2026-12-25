@@ -1298,8 +1298,137 @@ def _parse_aider_markdown(path: Path, grid: NodeGrid) -> list[_DraftSession]:
     return drafts
 
 
+def _parse_generic_jsonl_lines(
+    lines: list[str],
+    *,
+    source_path: str,
+    default_sid: str,
+    role_aliases: dict[str, str],
+    grid: NodeGrid,
+) -> list[_DraftSession]:
+    by_sid: dict[str, _DraftSession] = {}
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        sid = str(
+            obj.get("session_id")
+            or obj.get("conversation_id")
+            or obj.get("thread")
+            or default_sid
+        )
+        hid = str(obj.get("harness") or obj.get("source") or "generic_export").strip().lower() or "generic_export"
+        if sid not in by_sid:
+            by_sid[sid] = _DraftSession(
+                raw_session_id=sid,
+                harness_id=hid,
+                adapter="generic_transcript",
+                source_path=source_path,
+            )
+        ts = normalize_timestamp(
+            obj.get("timestamp")
+            or obj.get("created_at")
+            or obj.get("ts_utc")
+            or obj.get("when")
+            or obj.get("ts"),
+            grid=grid,
+        )
+        if "prompt" in obj or "response" in obj:
+            if obj.get("prompt"):
+                by_sid[sid].turns.append(_DraftTurn(role="user", text=str(obj["prompt"]), timestamp_utc=ts))
+            if obj.get("response"):
+                by_sid[sid].turns.append(_DraftTurn(role="assistant", text=str(obj["response"]), timestamp_utc=ts))
+        else:
+            raw_role = obj.get("role")
+            if raw_role is None and ("text" in obj or "body" in obj) and ("session_id" in obj or "harness" in obj):
+                raw_role = "user"
+            role = _normalize_role(raw_role, role_aliases)
+            text, tools = _extract_text_and_tools(
+                obj.get("content") or obj.get("text") or obj.get("body")
+            )
+            by_sid[sid].turns.append(
+                _DraftTurn(role=role, text=text, timestamp_utc=ts, tool_events=tools)
+            )
+    return list(by_sid.values())
+
+
+def _parse_generic_json_obj(
+    parsed: Any,
+    *,
+    source_path: str,
+    default_sid: str,
+    role_aliases: dict[str, str],
+    grid: NodeGrid,
+) -> list[_DraftSession]:
+    if isinstance(parsed, dict) and isinstance(parsed.get("messages"), list):
+        draft = _DraftSession(
+            raw_session_id=str(parsed.get("uuid") or parsed.get("id") or default_sid),
+            harness_id=str(parsed.get("harness") or "generic_export"),
+            adapter="generic_transcript",
+            source_path=source_path,
+            title=str(parsed.get("title") or ""),
+        )
+        for msg in parsed["messages"]:
+            if isinstance(msg, dict):
+                role = _normalize_role(msg.get("role") or msg.get("sender"), role_aliases)
+                text, tools = _extract_text_and_tools(
+                    msg.get("content") or msg.get("text") or msg.get("body")
+                )
+                draft.turns.append(
+                    _DraftTurn(
+                        role=role,
+                        text=text,
+                        timestamp_utc=normalize_timestamp(
+                            msg.get("timestamp") or msg.get("created_at") or parsed.get("created_at"),
+                            grid=grid,
+                        ),
+                        tool_events=tools,
+                    )
+                )
+        return [draft]
+    return []
+
+
 def _parse_generic_transcript(path: Path, role_aliases: dict[str, str], grid: NodeGrid) -> list[_DraftSession]:
     suffix = path.suffix.lower()
+    if suffix == ".zip":
+        drafts: list[_DraftSession] = []
+        with zipfile.ZipFile(path, "r") as zf:
+            for member in sorted(zf.namelist()):
+                low = member.lower()
+                if low.endswith(".jsonl"):
+                    raw_lines = zf.read(member).decode("utf-8", errors="replace").splitlines()
+                    drafts.extend(
+                        _parse_generic_jsonl_lines(
+                            raw_lines,
+                            source_path=str(path),
+                            default_sid=Path(member).stem,
+                            role_aliases=role_aliases,
+                            grid=grid,
+                        )
+                    )
+                elif low.endswith(".json") and not low.endswith("manifest.json"):
+                    try:
+                        parsed = json.loads(zf.read(member).decode("utf-8", errors="replace"))
+                    except json.JSONDecodeError:
+                        continue
+                    drafts.extend(
+                        _parse_generic_json_obj(
+                            parsed,
+                            source_path=str(path),
+                            default_sid=Path(member).stem,
+                            role_aliases=role_aliases,
+                            grid=grid,
+                        )
+                    )
+        return drafts
+
     if suffix == ".md":
         draft = _DraftSession(
             raw_session_id=path.stem,
@@ -1323,63 +1452,24 @@ def _parse_generic_transcript(path: Path, role_aliases: dict[str, str], grid: No
         return [draft]
 
     if suffix == ".jsonl":
-        by_sid: dict[str, _DraftSession] = {}
-        with path.open("r", encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                stripped = line.strip()
-                if not stripped:
-                    continue
-                try:
-                    obj = json.loads(stripped)
-                except json.JSONDecodeError:
-                    continue
-                if not isinstance(obj, dict):
-                    continue
-                sid = str(obj.get("session_id") or obj.get("conversation_id") or path.stem)
-                if sid not in by_sid:
-                    by_sid[sid] = _DraftSession(
-                        raw_session_id=sid,
-                        harness_id=str(obj.get("harness") or "generic_export"),
-                        adapter="generic_transcript",
-                        source_path=str(path),
-                    )
-                ts = normalize_timestamp(obj.get("timestamp") or obj.get("created_at"), grid=grid)
-                if "prompt" in obj or "response" in obj:
-                    if obj.get("prompt"):
-                        by_sid[sid].turns.append(_DraftTurn(role="user", text=str(obj["prompt"]), timestamp_utc=ts))
-                    if obj.get("response"):
-                        by_sid[sid].turns.append(_DraftTurn(role="assistant", text=str(obj["response"]), timestamp_utc=ts))
-                else:
-                    role = _normalize_role(obj.get("role"), role_aliases)
-                    text, tools = _extract_text_and_tools(obj.get("content") or obj.get("text"))
-                    by_sid[sid].turns.append(
-                        _DraftTurn(role=role, text=text, timestamp_utc=ts, tool_events=tools)
-                    )
-        return list(by_sid.values())
+        raw_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        return _parse_generic_jsonl_lines(
+            raw_lines,
+            source_path=str(path),
+            default_sid=path.stem,
+            role_aliases=role_aliases,
+            grid=grid,
+        )
 
     if suffix == ".json":
         parsed = json.loads(path.read_text(encoding="utf-8", errors="replace"))
-        if isinstance(parsed, dict) and isinstance(parsed.get("messages"), list):
-            draft = _DraftSession(
-                raw_session_id=str(parsed.get("id") or path.stem),
-                harness_id="generic_export",
-                adapter="generic_transcript",
-                source_path=str(path),
-                title=str(parsed.get("title") or ""),
-            )
-            for msg in parsed["messages"]:
-                if isinstance(msg, dict):
-                    role = _normalize_role(msg.get("role"), role_aliases)
-                    text, tools = _extract_text_and_tools(msg.get("content") or msg.get("text"))
-                    draft.turns.append(
-                        _DraftTurn(
-                            role=role,
-                            text=text,
-                            timestamp_utc=normalize_timestamp(msg.get("timestamp"), grid=grid),
-                            tool_events=tools,
-                        )
-                    )
-            return [draft]
+        return _parse_generic_json_obj(
+            parsed,
+            source_path=str(path),
+            default_sid=path.stem,
+            role_aliases=role_aliases,
+            grid=grid,
+        )
     return []
 
 

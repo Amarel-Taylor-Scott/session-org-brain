@@ -61,12 +61,13 @@ def normalize_timestamp(raw: Any, grid: NodeGrid | None = None) -> str:
         return ""
     active = grid if grid is not None else load_grid()
     ms_threshold = int(active.const("ms_epoch_threshold"))
+    ms_per_second = float(active.const("ms_per_second"))
     if isinstance(raw, (int, float)) and not isinstance(raw, bool):
         numeric = float(raw)
         if numeric <= 0.0:
             return ""
         if numeric >= float(ms_threshold):
-            numeric = numeric / float(ms_threshold)
+            numeric = numeric / ms_per_second
         try:
             dt = datetime.fromtimestamp(numeric, tz=timezone.utc)
             return dt.strftime("%Y-%m-%dT%H:%M:%SZ")

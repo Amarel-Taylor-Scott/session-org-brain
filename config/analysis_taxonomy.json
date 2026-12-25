@@ -149,7 +149,10 @@
     "way", "thing", "things", "something", "anything", "everything", "nothing",
     "work", "working", "works", "file", "files", "code", "run", "running", "check",
     "help", "give", "take", "keep", "put", "set", "try", "add", "update", "change",
-    "create", "build", "write", "read", "show", "find", "list", "start", "stop"
+    "create", "build", "write", "read", "show", "find", "list", "start", "stop",
+    "etc", "http", "https", "www", "com", "org", "net", "text", "lines", "pasted",
+    "json", "html", "true", "false", "null", "none", "once", "power", "always",
+    "never", "must", "avoid", "prefer", "also", "please", "sure", "maybe"
   ],
   "response_resolution_markers": [
     "fixed",

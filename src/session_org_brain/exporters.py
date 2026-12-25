@@ -13,6 +13,11 @@ from .grid_runtime import NodeGrid, load_grid
 from .models import AnalysisBundle
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
+_EM_DASH_CHAR = "\u2014"
+
+
+def _plain_text(text: str) -> str:
+    return text.replace(_EM_DASH_CHAR, " - ") if _EM_DASH_CHAR in text else text
 
 
 def _slugify(text: str) -> str:
@@ -127,7 +132,7 @@ def export_markdown_report(bundle: AnalysisBundle, out_path: str | Path) -> Path
     for item in bundle.top_tools:
         lines.append(f"- `{item['tool_name']}`: {item['count']} invocation(s)")
 
-    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    target.write_text(_plain_text("\n".join(lines)) + "\n", encoding="utf-8")
     return target
 
 
@@ -175,7 +180,7 @@ def export_wiki_folder(bundle: AnalysisBundle, out_dir: str | Path) -> Path:
         ]
         for snip in topic.sample_snippets:
             t_lines.append(f"- {snip}")
-        (topics_dir / f"{slug}.md").write_text("\n".join(t_lines) + "\n", encoding="utf-8")
+        (topics_dir / f"{slug}.md").write_text(_plain_text("\n".join(t_lines)) + "\n", encoding="utf-8")
 
     index_lines.extend(["", "## Harnesses", ""])
     for hid, stats in sorted(bundle.harness_breakdown.items()):
@@ -199,7 +204,7 @@ def export_wiki_folder(bundle: AnalysisBundle, out_dir: str | Path) -> Path:
             f"- `[{sig.category}]` ({sig.analog_score.confidence_0_100}/100, "
             f"[[harnesses/{_slugify(sig.harness_id)}|{sig.harness_id}]]): {sig.statement}"
         )
-    (root / "directions.md").write_text("\n".join(dir_lines) + "\n", encoding="utf-8")
+    (root / "directions.md").write_text(_plain_text("\n".join(dir_lines)) + "\n", encoding="utf-8")
 
     idea_lines = ["# Ideas and Proposals", ""]
     for idea in bundle.ideas:
@@ -207,7 +212,7 @@ def export_wiki_folder(bundle: AnalysisBundle, out_dir: str | Path) -> Path:
             f"- ({idea.analog_score.confidence_0_100}/100, "
             f"[[harnesses/{_slugify(idea.harness_id)}|{idea.harness_id}]]): {idea.statement}"
         )
-    (root / "ideas.md").write_text("\n".join(idea_lines) + "\n", encoding="utf-8")
+    (root / "ideas.md").write_text(_plain_text("\n".join(idea_lines)) + "\n", encoding="utf-8")
 
     rq_lines = ["# Repeated Questions", ""]
     for rq in bundle.repeated_questions:
@@ -215,7 +220,7 @@ def export_wiki_folder(bundle: AnalysisBundle, out_dir: str | Path) -> Path:
             f"- **{rq.canonical_question}** (asked `{rq.occurrence_count}` times, "
             f"`{rq.unresolved_count}` unresolved, confidence `{rq.analog_score.confidence_0_100}/100`)"
         )
-    (root / "repeated-questions.md").write_text("\n".join(rq_lines) + "\n", encoding="utf-8")
+    (root / "repeated-questions.md").write_text(_plain_text("\n".join(rq_lines)) + "\n", encoding="utf-8")
 
     cnt_lines = ["# Direction Contentions", ""]
     for cnt in bundle.contentions:
@@ -223,7 +228,7 @@ def export_wiki_folder(bundle: AnalysisBundle, out_dir: str | Path) -> Path:
             f"- **{', '.join(cnt.shared_terms)}** ({cnt.analog_score.confidence_0_100}/100): "
             f"`{cnt.earlier_statement}` vs `{cnt.later_statement}`"
         )
-    (root / "contentions.md").write_text("\n".join(cnt_lines) + "\n", encoding="utf-8")
+    (root / "contentions.md").write_text(_plain_text("\n".join(cnt_lines)) + "\n", encoding="utf-8")
     return root
 
 
