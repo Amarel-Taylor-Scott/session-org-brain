@@ -523,7 +523,11 @@ def _classify_and_challenge_sessions(
         ):
             top_arch = matched_arches[0]["arch"]
             arch_id = str(top_arch["id"])
-            excerpt = _clean_plain(user_turns[0].text)[:max_excerpt]
+            substantive = [
+                t for t in user_turns if not t.text.strip().startswith("/") and len(t.text.strip()) > int(grid.const("min_token_length"))
+            ]
+            chosen_turn = substantive[0] if substantive else user_turns[0]
+            excerpt = _clean_plain(chosen_turn.text)[:max_excerpt]
             bit_kind = str(top_arch["recommended_bit_kind"])
             req_bits = (
                 f"{bit_kind}:{primary_ws}",

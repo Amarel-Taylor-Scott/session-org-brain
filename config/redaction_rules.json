@@ -71,6 +71,11 @@
       "id": "rapidapi_key",
       "replacement": "[REDACTED:RAPIDAPI_KEY]",
       "regex": "\\b[0-9a-f]{10}msh[0-9a-f]{15,}p[0-9a-f]{6}jsn[0-9a-f]{10,}\\b"
+    },
+    {
+      "id": "generic_secret_assignment",
+      "replacement": "[REDACTED:SECRET_ASSIGNMENT]",
+      "regex": "\\b(?:API_KEY|SECRET_KEY|ACCESS_TOKEN|AUTH_TOKEN|CLIENT_SECRET)\\s*[:=]\\s*['\"][A-Za-z0-9_\\-\\.]{16,}['\"]"
     }
   ],
   "pii_patterns": [
