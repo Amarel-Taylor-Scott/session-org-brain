@@ -284,6 +284,7 @@
       "venv",
       "build",
       "dist",
+      "target",
       ".mypy_cache",
       ".ruff_cache"
     ],

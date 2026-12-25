@@ -1745,6 +1745,14 @@ def ingest_source(
             drafts = _parse_gemini_takeout(path, active)
         elif adapter == "meta_export":
             drafts = _parse_meta_export(path, active)
+        elif adapter == "document_dossier":
+            from .document_adapters import document_record_to_session, extract_document_record
+
+            doc_rec = extract_document_record(path, grid=active, regime=regime, firewall=fw)
+            if doc_rec is None:
+                return []
+            doc_session = document_record_to_session(doc_rec, grid=active, regime=regime)
+            return [doc_session] if doc_session is not None else []
         else:
             drafts = _parse_generic_transcript(path, role_aliases, active)
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, sqlite3.Error):

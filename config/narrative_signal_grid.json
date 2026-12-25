@@ -1,0 +1,375 @@
+{
+  "schema_id": "universal.session_org_brain.narrative_signal_grid.v1",
+  "version": "1.0.0",
+  "generation": 1,
+  "default_regime": "default",
+  "axes": {
+    "usable_confidence_floor_0_100": {
+      "kind": "integer_range",
+      "low": 40,
+      "high": 95,
+      "step": 5
+    },
+    "max_timeline_events_per_doc": {
+      "kind": "integer_range",
+      "low": 15,
+      "high": 500,
+      "step": 15
+    },
+    "max_cross_doc_timeline_events": {
+      "kind": "integer_range",
+      "low": 50,
+      "high": 2000,
+      "step": 50
+    },
+    "max_claims_per_doc": {
+      "kind": "integer_range",
+      "low": 20,
+      "high": 500,
+      "step": 20
+    },
+    "max_indicator_evidences_per_axis": {
+      "kind": "integer_range",
+      "low": 2,
+      "high": 25,
+      "step": 1
+    },
+    "chronology_backward_jump_days": {
+      "kind": "integer_range",
+      "low": 7,
+      "high": 365,
+      "step": 7
+    },
+    "chronology_large_gap_days": {
+      "kind": "integer_range",
+      "low": 180,
+      "high": 1825,
+      "step": 30
+    },
+    "fidelity_high_threshold_0_100": {
+      "kind": "integer_range",
+      "low": 40,
+      "high": 85,
+      "step": 5
+    },
+    "realism_high_threshold_0_100": {
+      "kind": "integer_range",
+      "low": 35,
+      "high": 85,
+      "step": 5
+    },
+    "max_challenge_scenarios_generated": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 200,
+      "step": 10
+    },
+    "max_intel_bits_emitted": {
+      "kind": "integer_range",
+      "low": 20,
+      "high": 500,
+      "step": 20
+    }
+  },
+  "regimes": {
+    "default": {
+      "usable_confidence_floor_0_100": 70,
+      "max_timeline_events_per_doc": 120,
+      "max_cross_doc_timeline_events": 400,
+      "max_claims_per_doc": 120,
+      "max_indicator_evidences_per_axis": 6,
+      "chronology_backward_jump_days": 35,
+      "chronology_large_gap_days": 730,
+      "fidelity_high_threshold_0_100": 60,
+      "realism_high_threshold_0_100": 55,
+      "max_challenge_scenarios_generated": 60,
+      "max_intel_bits_emitted": 240
+    },
+    "strict_audit": {
+      "usable_confidence_floor_0_100": 80,
+      "max_timeline_events_per_doc": 200,
+      "max_cross_doc_timeline_events": 800,
+      "max_claims_per_doc": 200,
+      "max_indicator_evidences_per_axis": 10,
+      "chronology_backward_jump_days": 21,
+      "chronology_large_gap_days": 540,
+      "fidelity_high_threshold_0_100": 70,
+      "realism_high_threshold_0_100": 60,
+      "max_challenge_scenarios_generated": 80,
+      "max_intel_bits_emitted": 300
+    },
+    "fast_triage": {
+      "usable_confidence_floor_0_100": 60,
+      "max_timeline_events_per_doc": 45,
+      "max_cross_doc_timeline_events": 150,
+      "max_claims_per_doc": 40,
+      "max_indicator_evidences_per_axis": 3,
+      "chronology_backward_jump_days": 60,
+      "chronology_large_gap_days": 1095,
+      "fidelity_high_threshold_0_100": 55,
+      "realism_high_threshold_0_100": 50,
+      "max_challenge_scenarios_generated": 30,
+      "max_intel_bits_emitted": 100
+    },
+    "deep_discovery": {
+      "usable_confidence_floor_0_100": 65,
+      "max_timeline_events_per_doc": 300,
+      "max_cross_doc_timeline_events": 1000,
+      "max_claims_per_doc": 240,
+      "max_indicator_evidences_per_axis": 12,
+      "chronology_backward_jump_days": 30,
+      "chronology_large_gap_days": 730,
+      "fidelity_high_threshold_0_100": 60,
+      "realism_high_threshold_0_100": 55,
+      "max_challenge_scenarios_generated": 120,
+      "max_intel_bits_emitted": 400
+    }
+  },
+  "constants": {
+    "scale_max": 100,
+    "half_divisor": 2,
+    "days_per_month_approx": 30,
+    "days_per_year_approx": 365,
+    "min_year": 1995,
+    "max_year": 2035,
+    "min_sentence_chars": 24,
+    "max_excerpt_chars": 240,
+    "max_evidence_snippet_chars": 220,
+    "top_statements_in_report": 15,
+    "top_timeline_in_report": 40,
+    "max_html_docs": 150,
+    "max_html_timeline_rows": 250,
+    "contradiction_specificity_bonus": 25,
+    "quote_bonus_per_hit": 6,
+    "cliche_penalty_per_hit": 12,
+    "approx_cue_bonus_per_hit": 8,
+    "section_cv_bonus_mult": 75,
+    "phase_span_bonus_per_phase": 20,
+    "density_per_k_words": 1000,
+    "arc_bucket_count": 5,
+    "month_names": {
+      "jan": 1,
+      "january": 1,
+      "feb": 2,
+      "february": 2,
+      "mar": 3,
+      "march": 3,
+      "apr": 4,
+      "april": 4,
+      "may": 5,
+      "jun": 6,
+      "june": 6,
+      "jul": 7,
+      "july": 7,
+      "aug": 8,
+      "august": 8,
+      "sep": 9,
+      "sept": 9,
+      "september": 9,
+      "oct": 10,
+      "october": 10,
+      "nov": 11,
+      "november": 11,
+      "dec": 12,
+      "december": 12
+    },
+    "narrative_phase_lexicons": {
+      "onboarding_and_setup": [
+        "applied", "application", "recruited", "interview", "offered", "signed", "contract",
+        "agreement", "arrived", "arrival", "began", "started", "orientation", "training",
+        "promised", "background", "introduction", "initial", "enrolled", "deployed"
+      ],
+      "turning_point_and_trigger": [
+        "suddenly", "unexpected", "surprised", "discovered", "realized", "noticed", "instead",
+        "however", "demanded", "changed", "deducted", "confiscated", "withheld", "charged",
+        "refused to return", "hidden", "contrary to", "turned out", "first time", "shocked"
+      ],
+      "escalation_and_pressure": [
+        "threatened", "harassed", "intimidated", "coerced", "forced", "pressured", "repeatedly",
+        "compounded", "interest", "penalty", "default", "deadline", "warned", "called my family",
+        "debt", "installment", "deduction", "surrendered", "retaliation", "escalated", "refused"
+      ],
+      "crisis_and_rupture": [
+        "terminated", "fired", "fled", "escaped", "ran away", "arrested", "police", "emergency",
+        "crisis", "broke down", "abandoned", "locked", "assault", "detained", "deported",
+        "filed a complaint", "reported to", "stopped paying", "shelter", "walked out"
+      ],
+      "remedy_and_resolution": [
+        "counsel", "tribunal", "hearing", "judgment", "rebuttal", "interrogatory", "investigation",
+        "referral", "submission", "settlement", "refund", "compensation", "remedy", "recovered",
+        "vindicated", "prosecution", "audit", "enforcement", "appeal", "restitution"
+      ]
+    },
+    "affective_lexicons": {
+      "distress_and_fear": [
+        "afraid", "fear", "feared", "terrified", "scared", "frightened", "anxious", "anxiety",
+        "worried", "panic", "panicked", "threatened", "intimidated", "harassed", "unsafe",
+        "helpless", "desperate", "trapped", "cried", "crying", "weeping", "trembling",
+        "nightmare", "traumatized", "distress", "stressed", "nervous", "dread", "takot", "iyak"
+      ],
+      "anger_and_indignation": [
+        "angry", "furious", "outraged", "unfair", "unjust", "betrayed", "cheated", "deceived",
+        "exploited", "scam", "scammed", "fraud", "fraudulent", "illegal", "unlawful", "violated",
+        "abuse", "abusive", "unacceptable", "protested", "indignant", "disgusted", "lied",
+        "corrupt", "predatory", "extortion", "manloloko", "galit"
+      ],
+      "trust_hope_and_relief": [
+        "trusted", "trust", "hoped", "hopeful", "hope", "relieved", "relief", "grateful",
+        "thankful", "supported", "helped", "protected", "safe", "reassured", "encouraged",
+        "confident", "resolved", "recovered", "fair", "honest", "transparent", "justice",
+        "salamat", "tiwala"
+      ],
+      "excitement_and_anticipation": [
+        "excited", "exciting", "eager", "thrilled", "enthusiastic", "opportunity", "dream",
+        "amazing", "guaranteed", "bonus", "reward", "exclusive", "instant", "fast approval",
+        "free", "zero fee", "no placement fee", "celebrated", "delighted", "optimistic",
+        "promising", "lucrative", "urgent offer", "limited slots", "approved", "congratulations"
+      ],
+      "exhaustion_and_resignation": [
+        "exhausted", "tired", "overwhelmed", "hopeless", "drained", "gave up", "endured",
+        "suffered", "sleepless", "insomnia", "depressed", "ashamed", "isolated", "alone",
+        "powerless", "no choice", "forced to accept", "silent", "worn out", "pagod"
+      ]
+    },
+    "activation_cues": {
+      "high_arousal_verbs_and_markers": [
+        "immediately", "urgent", "urgently", "emergency", "now", "asap", "demanded", "shouted",
+        "screamed", "yelled", "threatened", "panicked", "fled", "ran", "rushed", "grabbed",
+        "seized", "confiscated", "forced", "refused", "confronted", "exploded", "shocked",
+        "shaking", "trembling", "crying", "sobbing", "warning", "alert", "critical", "stop"
+      ],
+      "somatic_and_behavioral_cues": [
+        "could not sleep", "shaking", "trembling", "heart racing", "tears", "crying", "collapsed",
+        "fainted", "broke down", "stomach", "headache", "sweating", "froze", "ran out",
+        "called for help", "dialed police", "went straight to"
+      ],
+      "weight_lexicon_pct": 45,
+      "weight_punctuation_and_caps_pct": 20,
+      "weight_clause_tempo_pct": 15,
+      "weight_somatic_and_arousal_pct": 20,
+      "density_multiplier": 6,
+      "exclamation_multiplier": 12,
+      "caps_ratio_multiplier": 220,
+      "short_sentence_word_cap": 11,
+      "short_sentence_multiplier": 60
+    },
+    "statement_classification_rules": {
+      "direct_first_person_account": [
+        "\\bi\\s+(?:paid|signed|received|went|saw|told|asked|gave|handed|borrowed|worked|arrived|called|sent|refused|reported|filed|kept|lost|met|spoke)\\b",
+        "\\bmy\\s+(?:passport|salary|contract|employer|receipt|loan|wage|account|family|phone|ticket)\\b"
+      ],
+      "reported_or_attributed_claim": [
+        "\\b(?:told me|informed me|claimed that|stated that|said that|according to|alleged that|advised me|instructed me|warned me|promised me)\\b"
+      ],
+      "statutory_or_normative_reference": [
+        "\\b(?:section|subsection|article|ordinance|cap\\.?\\s*[0-9]+|republic act|r\\.?a\\.?\\s*[0-9]+|regulation|circular|statute|directive|code of practice|pursuant to|under the law)\\b"
+      ],
+      "promise_or_inducement": [
+        "\\b(?:promised|guaranteed|assured|offered|no fee|zero fee|free processing|no deduction|will be reimbursed|employer pays|salary of)\\b"
+      ],
+      "rebuttal_or_denial": [
+        "\\b(?:denied|denies|disputed|disputes|rebuttal|refuted|objection|contrary to|never collected|did not charge|unfounded|baseless|not true)\\b"
+      ],
+      "interrogatory_exchange": [
+        "\\b(?:interrogatory|written interrogatories|state whether|please state|identify all|explain why|answer:|response:)\\b"
+      ]
+    },
+    "deception_and_false_info_rules": {
+      "free_or_denial_patterns": [
+        "\\b(?:no fee|zero fee|no placement fee|free of charge|never charged|did not collect|no loan|not involved|employer pays all|no deduction)\\b"
+      ],
+      "charge_or_retention_patterns": [
+        "\\b(?:deducted|deduction|placement fee|training fee|loan agreement|promissory note|monthly installment|interest rate|withheld|confiscated|surrendered passport|repayment|hk\\$|php|usd|peso)\\b"
+      ],
+      "evasion_and_distancing_cues": [
+        "cannot recall", "do not recall", "not aware", "no knowledge", "unable to verify",
+        "to the best of my recollection", "it was handled", "mistakes were made",
+        "various charges", "administrative purposes", "standard procedure", "routine handling",
+        "third party", "independent contractor", "no record found", "cannot confirm",
+        "strictly confidential", "not our responsibility", "outside our control"
+      ],
+      "urgency_and_pressure_cues": [
+        "sign immediately", "sign right now", "do not read", "no time to read", "do not tell",
+        "keep this secret", "confidential", "today only", "otherwise you will be cancelled",
+        "will be deported", "forfeit", "penalty", "blacklisted", "pay now", "non-refundable",
+        "last chance", "sign blank", "blank paper", "blank form", "hurry"
+      ],
+      "false_or_misleading_info_cues": [
+        "falsified", "forged", "fabricated", "backdated", "altered", "misrepresented",
+        "misleading", "false statement", "false representation", "untrue", "deceptive",
+        "fake receipt", "phantom", "bogus", "unlicensed", "revoked license", "shell company",
+        "dummy", "fraudulent deregistration", "concealed", "disguised as", "pretended",
+        "required by law to surrender", "mandatory loan", "waive all rights", "double contract",
+        "substituted contract", "two contracts", "inflated", "usurious", "excessive interest"
+      ],
+      "exhibit_reference_pattern": "\\b(?:exhibit|annex|appendix|attachment|tab)\\s+([A-Z0-9][A-Z0-9.\\-]{0,12})\\b",
+      "money_amount_pattern": "(?:HK\\$|US\\$|PHP|Php|USD|HKD|\\$)\\s?[0-9][0-9,]*(?:\\.[0-9]{1,2})?",
+      "scale_multipliers": {
+        "contradiction_base": 18,
+        "contradiction_per_pair": 14,
+        "evasion_density_mult": 10,
+        "urgency_density_mult": 12,
+        "false_info_density_mult": 10,
+        "missing_exhibit_per_item": 8,
+        "boilerplate_repeat_mult": 18
+      },
+      "benign_alternative_explanations": {
+        "internal_contradiction_indicator": [
+          "Contradictory quotes may intentionally contrast counterparty claims against complainant evidence inside the same investigative binder.",
+          "Different currency bases (e.g., local vs destination currency) or gross vs net totals can appear conflicting without currency conversion tables."
+        ],
+        "evasion_and_distancing_indicator": [
+          "Formal legal drafting, sworn procedural disclaimers, or non-native institutional phrasing naturally raises hedging and passive-voice density."
+        ],
+        "urgency_and_inducement_pressure_indicator": [
+          "Time-bound onboarding logistics, statutory filing deadlines, or quoted recruitment advertisements can elevate urgency scores outside deceptive intent."
+        ],
+        "false_or_misleading_info_indicator": [
+          "Analytical dossiers and court filings explicitly discuss fraud, forgery, or statutory violations as legal topics rather than committing them."
+        ],
+        "provenance_and_template_anomaly_indicator": [
+          "Redacted public editions intentionally omit private attachments or repeat standardized intake headings across multiple witness entries."
+        ]
+      }
+    },
+    "fidelity_realism_config": {
+      "fidelity_weights_pct": {
+        "citation_and_exhibit_traceability": 25,
+        "chronological_coherence": 20,
+        "quantitative_and_entity_specificity": 20,
+        "internal_consistency": 20,
+        "structural_completeness": 15
+      },
+      "realism_weights_pct": {
+        "sentence_and_rhythm_variance": 25,
+        "affective_arc_dynamism": 25,
+        "linguistic_and_idiomatic_naturalness": 20,
+        "recall_granularity_asymmetry": 15,
+        "organic_structural_imperfection": 15
+      },
+      "synthetic_template_cliches": [
+        "delve into", "rich tapestry", "in conclusion", "it is important to note",
+        "moreover", "furthermore", "underscores the importance", "testament to",
+        "multifaceted", "holistic approach", "seamless integration", "pivotal role",
+        "in summary", "as an ai", "overall, this demonstrates"
+      ],
+      "approximation_and_recall_cues": [
+        "around", "about", "approximately", "roughly", "sometime in", "early", "late",
+        "almost", "nearly", "maybe", "i think", "if i remember", "more or less",
+        "a few days", "a couple of", "shortly after"
+      ],
+      "conversational_and_lived_cues": [
+        "\"", "“", "”", "'", "she said", "he said", "they told", "i asked", "i replied",
+        "po ", "kuya", "ate ", "ma'am", "sir", "whatsapp", "facebook", "messenger",
+        "screenshot", "receipt", "text message", "voice message", "chat"
+      ],
+      "ideal_sentence_cv_min": 0.35,
+      "ideal_sentence_cv_max": 1.15,
+      "min_sentences_for_variance": 8,
+      "ideal_citation_density_per_k": 4,
+      "ideal_date_density_per_k": 5,
+      "ideal_amount_density_per_k": 4,
+      "min_sections_for_complete_structure": 4
+    }
+  }
+}

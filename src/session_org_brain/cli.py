@@ -19,6 +19,7 @@ from .blueprint import (
 from .brain_store import OrgBrainStore
 from .discovery import discover_all_sources, load_harness_registry
 from .distiller import distill_sessions, export_distillation_pack
+from .document_adapters import discover_and_extract_documents
 from .exporters import (
     export_graphml,
     export_html_explorer,
@@ -29,6 +30,11 @@ from .exporters import (
 from .gates import run_all_gates
 from .grid_runtime import NodeGrid, load_grid
 from .mcp_server import serve_http, serve_stdio
+from .narrative_signals import (
+    analyze_document_corpus,
+    analyze_sessions_as_narratives,
+    export_narrative_pack,
+)
 
 
 def _print_json(payload: Any, grid: NodeGrid) -> None:
@@ -73,6 +79,7 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     p_build.add_argument("--graphml", default=None, help="Write GraphML XML knowledge graph.")
     p_build.add_argument("--json-out", default=None, help="Write canonical JSON Org Brain bundle.")
     p_build.add_argument("--distill-dir", default=None, help="Write FAQs, ecosystem atlas, challenges, and Knowledge Bits.")
+    p_build.add_argument("--narrative-dir", default=None, help="Write narrative timelines, affective signals, deception indicators, and fidelity-vs-realism explorer.")
     p_build.add_argument("--blueprint-out", default=None, help="Write privacy-tiered Org Brain Blueprint JSON.")
     p_build.add_argument("--blueprint-html", default=None, help="Write local interactive HTML Blueprint preview.")
     p_build.add_argument(
@@ -106,6 +113,15 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     p_bp.add_argument("--home-override", default=None)
     p_bp.add_argument("--regime", default=None)
     p_bp.set_defaults(handler="blueprint")
+
+    p_nar = sub.add_parser(
+        "analyze-documents",
+        help="Analyze PDF, DOCX, PPTX, and text dossiers for stories, timelines, feelings, activations, statements, deception indicators, and fidelity vs realism.",
+    )
+    p_nar.add_argument("--path", dest="paths", action="append", required=True, help="Document file or directory to analyze.")
+    p_nar.add_argument("--out-dir", required=True, help="Output directory for narrative intelligence report, timeline, CSV matrix, challenges, Bits, and HTML explorer.")
+    p_nar.add_argument("--regime", default=None)
+    p_nar.set_defaults(handler="analyze_documents")
 
     p_query = sub.add_parser("query", help="Hybrid graph and vector query across the Org Brain.")
     p_query.add_argument("--db", required=True)
@@ -244,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
                     exported["blueprint_json"] = str(export_blueprint_json(bp, args.blueprint_out, grid=grid))
                 if args.blueprint_html:
                     exported["blueprint_html"] = str(export_blueprint_preview_html(bp, args.blueprint_html))
+        if args.narrative_dir:
+            nar_report = analyze_sessions_as_narratives(sessions, grid=grid, regime=args.regime)
+            exported.update(export_narrative_pack(nar_report, args.narrative_dir, grid=grid))
         if exported:
             machine.advance("exported")
 
@@ -343,6 +362,33 @@ def main(argv: list[str] | None = None) -> int:
                 "recommended_bit_packs": len(bp["recommended_bit_packs"]),
                 "out": str(out_file),
                 "preview_html": preview_file,
+            },
+            grid,
+        )
+        return 0
+
+    if handler == "analyze_documents":
+        records = discover_and_extract_documents(args.paths, grid=grid, regime=args.regime)
+        report = analyze_document_corpus(records, grid=grid, regime=args.regime)
+        files = export_narrative_pack(report, args.out_dir, grid=grid)
+        _print_json(
+            {
+                "report_sha256": report.report_sha256,
+                "regime": report.regime,
+                "document_count": report.document_count,
+                "ocr_needed_document_count": report.ocr_needed_document_count,
+                "total_words": report.total_words,
+                "total_timeline_events": report.total_timeline_events,
+                "total_chronology_anomalies": report.total_chronology_anomalies,
+                "total_statements": report.total_statements,
+                "mean_fidelity_0_100": report.mean_fidelity_0_100,
+                "mean_realism_0_100": report.mean_realism_0_100,
+                "mean_activation_0_100": report.mean_activation_0_100,
+                "quadrant_counts": report.quadrant_counts,
+                "genre_counts": report.genre_counts,
+                "challenge_scenarios": len(report.challenge_scenarios),
+                "intel_bits": len(report.intel_bits),
+                "files": files,
             },
             grid,
         )

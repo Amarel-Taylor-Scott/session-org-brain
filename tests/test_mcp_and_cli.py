@@ -22,7 +22,7 @@ def test_cli_full_pipeline(tmp_path: Path, capsys) -> None:
 
     assert main(["harnesses"]) == 0
     harnesses_out = json.loads(capsys.readouterr().out)
-    assert len(harnesses_out["harnesses"]) == 18
+    assert len(harnesses_out["harnesses"]) == 19
 
     assert main(["grid-status", "--regime", "strict_audit"]) == 0
     grid_out = json.loads(capsys.readouterr().out)

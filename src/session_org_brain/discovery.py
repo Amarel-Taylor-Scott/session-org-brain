@@ -194,8 +194,14 @@ def _sniff_jsonl_line(obj: Any) -> tuple[str, str]:
 
 def sniff_source_format(path: Path) -> tuple[str, str]:
     """Deterministically detect (harness_id, adapter) for an arbitrary export or session file."""
+    from .document_adapters import sniff_document_kind
+
     suffix = path.suffix.lower()
     name_lower = path.name.lower()
+    if suffix in {".pdf", ".docx", ".pptx", ".txt"}:
+        return ("document_dossier", "document_dossier")
+    if suffix == "" and sniff_document_kind(path) in {"pdf", "docx", "pptx"}:
+        return ("document_dossier", "document_dossier")
     if suffix in {".db", ".sqlite", ".sqlite3", ".vscdb"}:
         return _sniff_sqlite_adapter(path)
     if suffix == ".zip":
@@ -378,8 +384,14 @@ def discover_export_paths(
             allow_unbounded_sqlite=allow_unbounded_sqlite,
         )
         for file_path in files:
-            if file_path.suffix.lower() not in supported_exts:
-                continue
+            ext_lower = file_path.suffix.lower()
+            if ext_lower not in supported_exts:
+                if ext_lower != "":
+                    continue
+                from .document_adapters import sniff_document_kind
+
+                if sniff_document_kind(file_path) not in {"pdf", "docx", "pptx"}:
+                    continue
             resolved_str = str(file_path.resolve())
             if resolved_str in seen_paths:
                 continue

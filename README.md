@@ -24,7 +24,7 @@ Zero third-party Python dependencies. Pure Python 3.10+ standard library. Determ
 5. **Exports Everywhere and Serves MCP**
    Generates an offline interactive HTML Org Brain explorer, a plain-word Markdown intelligence dossier, an interlinked Obsidian-compatible Markdown wiki, standard GraphML XML, canonical sorted JSON, and a pure-stdlib MCP server (`stdio` and localhost `http`).
 
-## Supported Harnesses and Export Formats (18)
+## Supported Harnesses and Export Formats (19)
 
 | Harness / Export | Adapter | Default Discovery / Input |
 |---|---|---|
@@ -45,6 +45,7 @@ Zero third-party Python dependencies. Pure Python 3.10+ standard library. Determ
 | Claude.ai Data Export | `claude_web_export` | `conversations.json` or `.zip` export archive |
 | Gemini Takeout Export | `gemini_takeout` | `MyActivity.json` or `.zip` export archive |
 | Meta Profile, Page, Group, and Messenger Export | `meta_export` | `facebook-*.zip` (JSON and HTML; cookies and security files excluded fail-closed) |
+| PDF, DOCX, PPTX, and Text Document Dossiers | `document_dossier` | `.pdf`, `.docx`, `.pptx`, `.txt`, and extensionless OOXML archives via magic-byte sniffing |
 | Generic Chat Transcripts | `generic_transcript` | Standard messages `.json`, `.jsonl`, `.zip`, or `.md` |
 
 ## Architecture
@@ -147,7 +148,20 @@ Three declarative privacy tiers live in `config/blueprint_grid.json`:
 - `tier_2_redacted_bits`: adds fail-closed secret and PII scrubbed candidate Bits for review before import.
 - `tier_3_local_full_brain`: complete local graph metadata strictly for your own PC (`shareable_externally: false`).
 
-### 6. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
+### 6. Document Dossiers, Timelines, Affective Signals, and Fidelity vs. Realism
+
+Ingest multi-page PDF, DOCX, PPTX, and text dossiers (including extensionless OOXML archives exported from cloud drives) to extract 5-phase story arcs, cross-document chronological timelines and anomalies, continuous `0-100` affective and activation/excitement trajectories, typed statements and interrogatory Q&A turns, deception/evasion/false-information indicators paired with mandatory benign alternative explanations, and a dual-axis **Fidelity vs. Realism** evaluation matrix with an offline interactive SVG scatter explorer:
+
+```bash
+session-org-brain analyze-documents \
+  --path ./examples/sample_exports \
+  --out-dir ./narrative_pack \
+  --regime deep_discovery
+```
+
+Outputs: `NARRATIVE_INTELLIGENCE_REPORT.md`, `MASTER_TIMELINE.md`, `FIDELITY_VS_REALISM_MATRIX.csv`, `narrative_intelligence.json`, `narrative_challenge_benchmark.jsonl`, `narrative_bits.jsonl`, and `narrative_explorer.html`.
+
+### 7. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
 
 Zero third-party packages across all four languages:
 
@@ -165,7 +179,7 @@ g++ -O3 -std=c++17 runtimes/cpp/fast_session_scanner.cpp -o /tmp/fast_session_sc
 /tmp/fast_session_scanner examples/sample_exports/codex_demo_rollout.jsonl
 ```
 
-### 7. Connect to Any Coding Agent Over MCP
+### 8. Connect to Any Coding Agent Over MCP
 
 Run the pure-stdlib MCP server over `stdio`:
 
@@ -190,8 +204,10 @@ Exposed MCP tools:
 Every threshold, dimension, similarity floor, depth cap, byte budget, and timeout lives in declarative JSON files under `config/`:
 
 - `config/framework_grid.json`: `NodeGrid` axes, bounds, constraints, explicit `pipeline_states` and `pipeline_transitions`, `GridLedger` lifecycle (`represented -> applicable -> proposed -> dispatched -> evaluated -> verified -> promoted`), and 4 built-in regimes (`default`, `strict_audit`, `fast_triage`, `deep_discovery`).
-- `config/harness_registry.json`: discovery roots, globs, environment overrides, and role aliases for all 17 formats.
+- `config/harness_registry.json`: discovery roots, globs, environment overrides, and role aliases for all 19 formats.
 - `config/analysis_taxonomy.json`: directive patterns, idea markers, question starters, polarity lists, stopwords, and continuous `0-100` analog scoring weights.
+- `config/document_adapter_grid.json`: declarative page/section limits, OCR-page coverage thresholds, genre rules, and redaction-marker patterns for PDF, DOCX, PPTX, and text dossiers.
+- `config/narrative_signal_grid.json`: declarative lexicons, weights, and thresholds for 5-phase story arcs, timelines, continuous `0-100` feelings/activation/excitement modeling, statement classes, deception indicators with benign alternatives, and dual-axis Fidelity vs. Realism calibration.
 - `config/redaction_rules.json`: stealth codepoints, secret firewall patterns, optional PII rules, and disallowed local inference daemon patterns.
 
 Override the active regime on any command:

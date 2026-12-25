@@ -1,6 +1,6 @@
 ---
 name: session-org-brain
-description: Pure-stdlib framework that discovers local coding agent harness sessions (Codex, Claude Code, OpenCode, Antigravity, Gemini CLI, Goose, Hermes, Pi, OpenClaw, Cursor, Cline, Continue, Aider) and chat exports (ChatGPT, Claude.ai, Gemini Takeout, generic JSONL/Markdown), redacts secrets fail-closed, extracts directions, topics, ideas, repeated questions, and contentions with 0-100 analog confidence, and persists a combined graph and vector Org Brain in SQLite with MCP and HTML/Wiki/GraphML exports.
+description: Pure-stdlib framework that discovers local coding agent harness sessions (Codex, Claude Code, OpenCode, Antigravity, Gemini CLI, Goose, Hermes, Pi, OpenClaw, Cursor, Cline, Continue, Aider), chat/social exports (ChatGPT, Claude.ai, Gemini Takeout, Meta/Facebook, generic JSONL/Markdown), and PDF/DOCX/PPTX document dossiers, redacts secrets fail-closed, extracts directions, topics, ideas, repeated questions, timelines, affective/activation signals, deception indicators with benign alternatives, and fidelity-vs-realism profiles with 0-100 analog confidence, and persists a combined graph and vector Org Brain in SQLite with MCP and HTML/Wiki/GraphML exports.
 ---
 
 # session-org-brain
@@ -23,6 +23,7 @@ session-org-brain grid-status --regime default
 session-org-brain discover --export /path/to/exports
 session-org-brain build --db /tmp/org_brain.sqlite --export /path/to/exports --report-md /tmp/report.md --html /tmp/explorer.html --wiki-dir /tmp/wiki --graphml /tmp/graph.graphml --json-out /tmp/bundle.json --distill-dir /tmp/distill --blueprint-out /tmp/blueprint.json --blueprint-html /tmp/blueprint.html
 session-org-brain distill --out-dir /tmp/distill --export /path/to/exports
+session-org-brain analyze-documents --path /path/to/dossiers --out-dir /tmp/narrative_pack --regime deep_discovery
 session-org-brain blueprint --out /tmp/blueprint.json --preview-html /tmp/blueprint.html --privacy-tier tier_1_abstract_blueprint
 node runtimes/node/session-org-brain-scan.mjs --out /tmp/node_blueprint.json
 session-org-brain query --db /tmp/org_brain.sqlite --query "deterministic configuration" --min-confidence 70

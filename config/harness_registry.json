@@ -209,6 +209,16 @@
       "priority": 33
     },
     {
+      "harness_id": "document_dossier",
+      "display_name": "PDF, DOCX, PPTX, and Text Document Dossier",
+      "adapter": "document_dossier",
+      "kind": "export_archive",
+      "env_roots": ["DOCUMENT_DOSSIER_DIR"],
+      "default_paths": [],
+      "globs": ["*.pdf", "*.docx", "*.pptx", "*.txt"],
+      "priority": 35
+    },
+    {
       "harness_id": "generic_export",
       "display_name": "Generic Transcript Export",
       "adapter": "generic_transcript",
@@ -238,7 +248,7 @@
     "toolresult": "tool",
     "function": "tool"
   },
-  "supported_export_extensions": [".json", ".jsonl", ".zip", ".db", ".sqlite", ".sqlite3", ".vscdb", ".md"],
+  "supported_export_extensions": [".json", ".jsonl", ".zip", ".db", ".sqlite", ".sqlite3", ".vscdb", ".md", ".pdf", ".docx", ".pptx", ".txt"],
   "meta_excluded_path_markers": [
     "security_and_login_information",
     "browser_cookies",
