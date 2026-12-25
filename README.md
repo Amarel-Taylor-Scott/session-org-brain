@@ -119,7 +119,52 @@ session-org-brain stats --db ./org_brain.sqlite
 session-org-brain receipts --db ./org_brain.sqlite
 ```
 
-### 4. Connect to Any Coding Agent Over MCP
+### 4. Distill FAQs, Links, Packages, Prompt Challenges, and Knowledge Bits
+
+Generate a complete distillation pack (`FAQ.md`, `ECOSYSTEM_DIRECTORY.md`, `SESSION_CHALLENGES.md`, `challenge_benchmark.jsonl`, and `org_brain_bits.jsonl` using the atomic `asked_as` / `level` / `kind` / `categories` Bit format):
+
+```bash
+session-org-brain distill \
+  --export ./examples/sample_exports \
+  --no-local \
+  --out-dir ./distilled_pack
+```
+
+### 5. Local PC Blueprint Handoff (Privacy-Tiered Org Brain Blueprint)
+
+Anyone can run a local scan on their own PC, inspect every exact field in an offline HTML preview, and generate a privacy-tiered Org Brain Blueprint showing which Bit packs will supercharge their Org Brain without sharing raw transcripts:
+
+```bash
+session-org-brain blueprint \
+  --privacy-tier tier_1_abstract_blueprint \
+  --out ./my_org_brain_blueprint.json \
+  --preview-html ./my_blueprint_preview.html
+```
+
+Three declarative privacy tiers live in `config/blueprint_grid.json`:
+- `tier_1_abstract_blueprint` (default, safest for sharing): anonymized workstream mix, harness mix, friction archetypes, public repos/packages/tools/domains, and ranked Bit pack recommendations. Zero raw text, zero paths.
+- `tier_2_redacted_bits`: adds fail-closed secret and PII scrubbed candidate Bits for review before import.
+- `tier_3_local_full_brain`: complete local graph metadata strictly for your own PC (`shareable_externally: false`).
+
+### 6. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
+
+Zero third-party packages across all four languages:
+
+```bash
+# Node.js 20+ portable local PC scanner (Windows / macOS / Linux, zero npm packages)
+node runtimes/node/session-org-brain-scan.mjs --no-local --export ./examples/sample_exports --out /tmp/node_blueprint.json
+node --test runtimes/node/test_scanner.mjs
+
+# Rust zero-crate high-speed streaming scanner for multi-GB JSONL session logs
+cargo test --manifest-path runtimes/rust/Cargo.toml
+cargo run --release --manifest-path runtimes/rust/Cargo.toml -- examples/sample_exports/codex_demo_rollout.jsonl
+
+# C++17 zero-dependency turbo scanner
+g++ -O3 -std=c++17 runtimes/cpp/fast_session_scanner.cpp -o /tmp/fast_session_scanner
+/tmp/fast_session_scanner examples/sample_exports/codex_demo_rollout.jsonl
+```
+
+### 7. Connect to Any Coding Agent Over MCP
 
 Run the pure-stdlib MCP server over `stdio`:
 
@@ -133,6 +178,8 @@ Exposed MCP tools:
 - `session_brain_query`
 - `session_brain_traverse`
 - `session_brain_insights`
+- `session_brain_distill`
+- `session_brain_blueprint`
 - `session_brain_stats`
 - `session_brain_receipts`
 - `session_brain_grid_status`

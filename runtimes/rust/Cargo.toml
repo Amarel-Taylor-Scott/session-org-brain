@@ -1,0 +1,10 @@
+[package]
+name = "session-org-brain-fast-scanner"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency Rust streaming scanner for multi-GB coding agent session logs."
+
+[[bin]]
+name = "session-org-brain-fast-scanner"
+path = "src/main.rs"

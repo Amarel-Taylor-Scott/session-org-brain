@@ -3,7 +3,7 @@
   "name": "io.github.amarel-taylor-scott/session-org-brain",
   "title": "Session Org Brain",
   "description": "Multi-harness coding agent session and export analyzer that builds a combined graph and vector Org Brain with continuous 0-100 analog confidence.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/Amarel-Taylor-Scott/session-org-brain",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "session-org-brain",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },

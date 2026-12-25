@@ -21,7 +21,10 @@ Use this skill when discovering and analyzing sessions across coding agent harne
 session-org-brain harnesses
 session-org-brain grid-status --regime default
 session-org-brain discover --export /path/to/exports
-session-org-brain build --db /tmp/org_brain.sqlite --export /path/to/exports --report-md /tmp/report.md --html /tmp/explorer.html --wiki-dir /tmp/wiki --graphml /tmp/graph.graphml --json-out /tmp/bundle.json
+session-org-brain build --db /tmp/org_brain.sqlite --export /path/to/exports --report-md /tmp/report.md --html /tmp/explorer.html --wiki-dir /tmp/wiki --graphml /tmp/graph.graphml --json-out /tmp/bundle.json --distill-dir /tmp/distill --blueprint-out /tmp/blueprint.json --blueprint-html /tmp/blueprint.html
+session-org-brain distill --out-dir /tmp/distill --export /path/to/exports
+session-org-brain blueprint --out /tmp/blueprint.json --preview-html /tmp/blueprint.html --privacy-tier tier_1_abstract_blueprint
+node runtimes/node/session-org-brain-scan.mjs --out /tmp/node_blueprint.json
 session-org-brain query --db /tmp/org_brain.sqlite --query "deterministic configuration" --min-confidence 70
 session-org-brain insights --db /tmp/org_brain.sqlite --kind repeated_question --min-confidence 65
 session-org-brain graph --db /tmp/org_brain.sqlite --node-id harness:codex --max-hops 3

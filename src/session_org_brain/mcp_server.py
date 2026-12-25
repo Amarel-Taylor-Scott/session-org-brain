@@ -11,8 +11,10 @@ from typing import Any
 from . import __version__
 from .adapters import ingest_sources
 from .analyzer import analyze_sessions
+from .blueprint import build_org_brain_blueprint
 from .brain_store import OrgBrainStore
 from .discovery import discover_all_sources
+from .distiller import distill_sessions
 from .grid_runtime import NodeGrid, load_grid
 
 _PROTOCOL_VERSION = "2024-11-05"
@@ -123,6 +125,40 @@ def tool_definitions() -> list[dict[str, Any]]:
                 "properties": {"regime": {"type": "string"}},
             },
         },
+        {
+            "name": "session_brain_distill",
+            "description": "Distill FAQs, GitHub repos/profiles, PyPI/npm/Cargo packages, CLI tools, session challenges, and Intel-compatible Knowledge Bits.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "include_local": {"type": "boolean", "default": True},
+                    "export_paths": {"type": "array", "items": {"type": "string"}},
+                    "harnesses": {"type": "array", "items": {"type": "string"}},
+                    "regime": {"type": "string"},
+                },
+            },
+        },
+        {
+            "name": "session_brain_blueprint",
+            "description": "Generate a privacy-tiered Org Brain Blueprint recommending high-impact Bit packs without leaking raw transcripts.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "include_local": {"type": "boolean", "default": True},
+                    "export_paths": {"type": "array", "items": {"type": "string"}},
+                    "harnesses": {"type": "array", "items": {"type": "string"}},
+                    "privacy_tier": {
+                        "type": "string",
+                        "enum": [
+                            "tier_1_abstract_blueprint",
+                            "tier_2_redacted_bits",
+                            "tier_3_local_full_brain",
+                        ],
+                    },
+                    "regime": {"type": "string"},
+                },
+            },
+        },
     ]
 
 
@@ -202,6 +238,38 @@ def dispatch_tool(name: str, arguments: dict[str, Any], *, grid: NodeGrid | None
 
     if name == "session_brain_grid_status":
         return active.status_summary(regime=regime)
+
+    if name == "session_brain_distill":
+        sources = discover_all_sources(
+            include_local=bool(arguments.get("include_local", True)),
+            export_paths=arguments.get("export_paths"),
+            harnesses=arguments.get("harnesses"),
+            grid=active,
+            regime=regime,
+        )
+        sessions = ingest_sources(sources, grid=active, regime=regime)
+        bundle = analyze_sessions(sessions, grid=active, regime=regime)
+        distilled = distill_sessions(sessions, bundle, grid=active, regime=regime)
+        return distilled.to_dict()
+
+    if name == "session_brain_blueprint":
+        sources = discover_all_sources(
+            include_local=bool(arguments.get("include_local", True)),
+            export_paths=arguments.get("export_paths"),
+            harnesses=arguments.get("harnesses"),
+            grid=active,
+            regime=regime,
+        )
+        sessions = ingest_sources(sources, grid=active, regime=regime)
+        bundle = analyze_sessions(sessions, grid=active, regime=regime)
+        distilled = distill_sessions(sessions, bundle, grid=active, regime=regime)
+        return build_org_brain_blueprint(
+            sessions=sessions,
+            bundle=bundle,
+            distillation=distilled,
+            privacy_tier=arguments.get("privacy_tier"),
+            grid=active,
+        )
 
     raise ValueError(f"Unknown tool '{name}'")
 

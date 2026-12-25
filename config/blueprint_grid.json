@@ -1,0 +1,79 @@
+{
+  "schema_id": "universal.session_org_brain.blueprint_grid.v1",
+  "version": "1.0.0",
+  "default_privacy_tier": "tier_1_abstract_blueprint",
+  "privacy_tiers": {
+    "tier_1_abstract_blueprint": {
+      "label": "Abstract Blueprint Only (Safest for Sharing)",
+      "shareable_externally": true,
+      "includes_raw_text": false,
+      "includes_paths": false,
+      "includes_candidate_bits": false,
+      "description": "Contains only anonymized aggregates: harness mix, workstream ratios, public packages/tools/domains, friction archetypes, and recommended Org Brain Bit packs."
+    },
+    "tier_2_redacted_bits": {
+      "label": "Redacted Candidate Bits (Secret and PII Scrubbed)",
+      "shareable_externally": true,
+      "includes_raw_text": false,
+      "includes_paths": false,
+      "includes_candidate_bits": true,
+      "description": "Includes tier 1 aggregates plus fail-closed secret and PII redacted candidate Bits ready for review before import into an Org Brain."
+    },
+    "tier_3_local_full_brain": {
+      "label": "Local Full Org Brain (Keep on Your PC)",
+      "shareable_externally": false,
+      "includes_raw_text": true,
+      "includes_paths": true,
+      "includes_candidate_bits": true,
+      "description": "Complete local Org Brain package including local SQLite references, full distilled FAQs, challenges, and Bits. Stays strictly on your machine."
+    }
+  },
+  "bit_pack_catalog": [
+    {
+      "pack_id": "pack_standing_rules_and_guardrails",
+      "title": "Standing Directives and Guardrails Pack",
+      "trigger_workstreams": ["architecture_and_systems", "security_and_compliance"],
+      "trigger_archetypes": ["missing_prior_context_bit"],
+      "bit_kinds": ["standing_rule", "anti_pattern_guard"],
+      "summary": "Pre-loads your non-negotiable conventions, wording rules, and safety invariants at Turn 0 so agents stop repeating old mistakes."
+    },
+    {
+      "pack_id": "pack_environment_and_cloud_gotchas",
+      "title": "Environment, Auth, and Cloud Gotchas Pack",
+      "trigger_workstreams": ["deployment_and_cloud", "debugging_and_reliability"],
+      "trigger_archetypes": ["environment_or_api_gotcha"],
+      "bit_kinds": ["api_gotcha", "tool_recipe"],
+      "summary": "Captures exact CLI flags, auth profiles, SQLite/disk limits, rate-limit rules, and rollback commands that repeatedly stall agent runs."
+    },
+    {
+      "pack_id": "pack_verification_and_qa_playbooks",
+      "title": "Verification and Acceptance Playbooks Pack",
+      "trigger_workstreams": ["debugging_and_reliability", "frontend_and_design"],
+      "trigger_archetypes": ["ambiguous_acceptance_criteria"],
+      "bit_kinds": ["workflow_playbook", "challenge"],
+      "summary": "Pairs common tasks with exact test commands, live health probes, and measurable done checks."
+    },
+    {
+      "pack_id": "pack_ecosystem_packages_and_links",
+      "title": "Verified Repos, Packages, and Reference Links Pack",
+      "trigger_workstreams": ["architecture_and_systems", "data_and_ml", "frontend_and_design"],
+      "trigger_archetypes": ["multi_goal_prompt_overload"],
+      "bit_kinds": ["repo", "package", "tool", "link"],
+      "summary": "Indexes the GitHub repos, PyPI/npm/Cargo packages, docs, and internal services your sessions rely on every week."
+    },
+    {
+      "pack_id": "pack_recurring_faqs_and_decisions",
+      "title": "Recurring FAQs and Prior Decisions Pack",
+      "trigger_workstreams": ["research_and_strategy", "content_and_media"],
+      "trigger_archetypes": ["missing_prior_context_bit", "ambiguous_acceptance_criteria"],
+      "bit_kinds": ["faq", "standing_rule"],
+      "summary": "Answers your most repeated cross-harness questions instantly with provenance back to verified outcomes."
+    }
+  ],
+  "limits": {
+    "max_recommended_packs": 10,
+    "max_top_public_items": 25,
+    "max_redacted_bits_in_blueprint": 120,
+    "blueprint_preview_max_bits": 40
+  }
+}

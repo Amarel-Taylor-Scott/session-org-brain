@@ -11,8 +11,14 @@ from typing import Any
 from . import __version__
 from .adapters import ingest_sources
 from .analyzer import analyze_sessions
+from .blueprint import (
+    build_org_brain_blueprint,
+    export_blueprint_json,
+    export_blueprint_preview_html,
+)
 from .brain_store import OrgBrainStore
 from .discovery import discover_all_sources, load_harness_registry
+from .distiller import distill_sessions, export_distillation_pack
 from .exporters import (
     export_graphml,
     export_html_explorer,
@@ -66,8 +72,40 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     p_build.add_argument("--wiki-dir", default=None, help="Write interlinked Obsidian-compatible wiki folder.")
     p_build.add_argument("--graphml", default=None, help="Write GraphML XML knowledge graph.")
     p_build.add_argument("--json-out", default=None, help="Write canonical JSON Org Brain bundle.")
+    p_build.add_argument("--distill-dir", default=None, help="Write FAQs, ecosystem atlas, challenges, and Knowledge Bits.")
+    p_build.add_argument("--blueprint-out", default=None, help="Write privacy-tiered Org Brain Blueprint JSON.")
+    p_build.add_argument("--blueprint-html", default=None, help="Write local interactive HTML Blueprint preview.")
+    p_build.add_argument(
+        "--privacy-tier",
+        default="tier_1_abstract_blueprint",
+        choices=["tier_1_abstract_blueprint", "tier_2_redacted_bits", "tier_3_local_full_brain"],
+    )
     p_build.add_argument("--cloud-synthesis", action="store_true", help="Enable opt-in HTTPS cloud summary slot.")
     p_build.set_defaults(handler="build")
+
+    p_distill = sub.add_parser("distill", help="Distill FAQs, links, GitHub repos/profiles, packages, session challenges, and Intel-compatible Knowledge Bits.")
+    p_distill.add_argument("--out-dir", required=True, help="Output folder for distilled reports, JSONL benchmarks, and Bits.")
+    p_distill.add_argument("--no-local", action="store_true")
+    p_distill.add_argument("--export", dest="exports", action="append", default=[])
+    p_distill.add_argument("--harness", dest="harnesses", action="append", default=[])
+    p_distill.add_argument("--home-override", default=None)
+    p_distill.add_argument("--regime", default=None)
+    p_distill.set_defaults(handler="distill")
+
+    p_bp = sub.add_parser("blueprint", help="Analyze local sessions and emit a privacy-tiered Org Brain Blueprint showing which Bits will help most.")
+    p_bp.add_argument("--out", required=True, help="Output Blueprint JSON file path.")
+    p_bp.add_argument("--preview-html", default=None, help="Optional interactive HTML preview showing exact bytes before sharing.")
+    p_bp.add_argument(
+        "--privacy-tier",
+        default="tier_1_abstract_blueprint",
+        choices=["tier_1_abstract_blueprint", "tier_2_redacted_bits", "tier_3_local_full_brain"],
+    )
+    p_bp.add_argument("--no-local", action="store_true")
+    p_bp.add_argument("--export", dest="exports", action="append", default=[])
+    p_bp.add_argument("--harness", dest="harnesses", action="append", default=[])
+    p_bp.add_argument("--home-override", default=None)
+    p_bp.add_argument("--regime", default=None)
+    p_bp.set_defaults(handler="blueprint")
 
     p_query = sub.add_parser("query", help="Hybrid graph and vector query across the Org Brain.")
     p_query.add_argument("--db", required=True)
@@ -190,6 +228,22 @@ def main(argv: list[str] | None = None) -> int:
             exported["graphml"] = str(export_graphml(bundle, args.graphml))
         if args.json_out:
             exported["json_out"] = str(export_json_bundle(bundle, args.json_out, grid=grid))
+        if args.distill_dir or args.blueprint_out or args.blueprint_html:
+            distilled = distill_sessions(sessions, bundle, grid=grid, regime=args.regime)
+            if args.distill_dir:
+                exported.update(export_distillation_pack(distilled, args.distill_dir, grid=grid))
+            if args.blueprint_out or args.blueprint_html:
+                bp = build_org_brain_blueprint(
+                    sessions=sessions,
+                    bundle=bundle,
+                    distillation=distilled,
+                    privacy_tier=args.privacy_tier,
+                    grid=grid,
+                )
+                if args.blueprint_out:
+                    exported["blueprint_json"] = str(export_blueprint_json(bp, args.blueprint_out, grid=grid))
+                if args.blueprint_html:
+                    exported["blueprint_html"] = str(export_blueprint_preview_html(bp, args.blueprint_html))
         if exported:
             machine.advance("exported")
 
@@ -216,6 +270,79 @@ def main(argv: list[str] | None = None) -> int:
                     "edges": len(bundle.edges),
                     "secret_redactions": bundle.secret_redaction_count,
                 },
+            },
+            grid,
+        )
+        return 0
+
+    if handler == "distill":
+        home = Path(args.home_override) if args.home_override else None
+        sources = discover_all_sources(
+            include_local=not args.no_local,
+            export_paths=args.exports or None,
+            harnesses=args.harnesses or None,
+            home_override=home,
+            grid=grid,
+            regime=args.regime,
+        )
+        sessions = ingest_sources(sources, grid=grid, regime=args.regime)
+        bundle = analyze_sessions(sessions, grid=grid, regime=args.regime)
+        distilled = distill_sessions(sessions, bundle, grid=grid, regime=args.regime)
+        files = export_distillation_pack(distilled, args.out_dir, grid=grid)
+        _print_json(
+            {
+                "distillation_sha256": distilled.distillation_sha256,
+                "sessions": bundle.session_count,
+                "turns": bundle.turn_count,
+                "faqs": len(distilled.faqs),
+                "github_repos": len(distilled.ecosystem.get("github_repos", [])),
+                "github_profiles": len(distilled.ecosystem.get("github_profiles", [])),
+                "pypi_packages": len(distilled.ecosystem.get("pypi_packages", [])),
+                "npm_packages": len(distilled.ecosystem.get("npm_packages", [])),
+                "cargo_crates": len(distilled.ecosystem.get("cargo_crates", [])),
+                "cli_tools": len(distilled.ecosystem.get("cli_tools", [])),
+                "challenges": len(distilled.challenges),
+                "knowledge_bits": len(distilled.knowledge_bits),
+                "files": files,
+            },
+            grid,
+        )
+        return 0
+
+    if handler == "blueprint":
+        home = Path(args.home_override) if args.home_override else None
+        sources = discover_all_sources(
+            include_local=not args.no_local,
+            export_paths=args.exports or None,
+            harnesses=args.harnesses or None,
+            home_override=home,
+            grid=grid,
+            regime=args.regime,
+        )
+        sessions = ingest_sources(sources, grid=grid, regime=args.regime)
+        bundle = analyze_sessions(sessions, grid=grid, regime=args.regime)
+        distilled = distill_sessions(sessions, bundle, grid=grid, regime=args.regime)
+        bp = build_org_brain_blueprint(
+            sessions=sessions,
+            bundle=bundle,
+            distillation=distilled,
+            privacy_tier=args.privacy_tier,
+            grid=grid,
+        )
+        out_file = export_blueprint_json(bp, args.out, grid=grid)
+        preview_file = (
+            str(export_blueprint_preview_html(bp, args.preview_html))
+            if args.preview_html
+            else ""
+        )
+        _print_json(
+            {
+                "blueprint_sha256": bp["blueprint_sha256"],
+                "privacy_tier": bp["privacy_tier"],
+                "shareable_externally": bp["privacy_guarantee"]["shareable_externally"],
+                "recommended_bit_packs": len(bp["recommended_bit_packs"]),
+                "out": str(out_file),
+                "preview_html": preview_file,
             },
             grid,
         )

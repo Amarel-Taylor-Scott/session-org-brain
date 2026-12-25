@@ -1,0 +1,235 @@
+{
+  "schema_id": "universal.session_org_brain.distillation_taxonomy.v1",
+  "version": "1.0.0",
+  "limits": {
+    "max_faqs": 80,
+    "max_links": 120,
+    "max_domains": 60,
+    "max_github_profiles": 60,
+    "max_github_repos": 80,
+    "max_packages_per_ecosystem": 60,
+    "max_cli_tools": 60,
+    "max_challenges": 40,
+    "max_bits": 250,
+    "max_asked_as_per_bit": 4,
+    "max_other_names_per_bit": 6,
+    "max_session_classifications": 500,
+    "faq_answer_max_chars": 480,
+    "challenge_prompt_max_chars": 360,
+    "min_challenge_turns": 2,
+    "friction_high_threshold_0_100": 60,
+    "clarity_base_0_100": 72,
+    "clarity_good_bonus": 8,
+    "clarity_penalty_step": 10,
+    "friction_base_0_100": 25,
+    "friction_signal_bonus": 15,
+    "bit_base_level_0_100": 68,
+    "bit_evidence_bonus": 5,
+    "min_url_chars": 12,
+    "turns_saved_per_recurring_hit": 2
+  },
+  "workstreams": {
+    "architecture_and_systems": [
+      "architecture", "framework", "schema", "protocol", "database", "sqlite",
+      "graph", "vector", "embedding", "pipeline", "modular", "deterministic",
+      "grid", "state", "mcp", "ontology", "fabric", "microservice", "api"
+    ],
+    "debugging_and_reliability": [
+      "error", "failed", "bug", "fix", "traceback", "exception", "crash",
+      "timeout", "lock", "broken", "retry", "debug", "flake", "permission",
+      "denied", "conflict", "warning", "regression"
+    ],
+    "deployment_and_cloud": [
+      "deploy", "cloudflare", "worker", "wrangler", "aws", "lambda", "ec2",
+      "s3", "docker", "container", "fly", "github", "actions", "ci", "dns",
+      "ssl", "oauth", "webhook", "stripe", "production", "staging"
+    ],
+    "data_and_ml": [
+      "dataset", "train", "training", "benchmark", "eval", "evaluation",
+      "kaggle", "colab", "torch", "model", "classifier", "cluster", "tfidf",
+      "cosine", "parquet", "csv", "pandas", "dataframe", "feature", "weights"
+    ],
+    "frontend_and_design": [
+      "html", "css", "canvas", "svg", "webgl", "layout", "page", "design",
+      "button", "menu", "mobile", "playwright", "screenshot", "responsive",
+      "typography", "theme", "ui", "ux", "homepage", "landing"
+    ],
+    "content_and_media": [
+      "video", "audio", "ffmpeg", "blender", "render", "script", "caption",
+      "short", "reel", "youtube", "thumbnail", "voiceover", "tts", "animation",
+      "cinema", "newsletter", "article", "post", "social"
+    ],
+    "security_and_compliance": [
+      "secret", "redact", "token", "auth", "credential", "pii", "firewall",
+      "sandbox", "audit", "injection", "security", "license", "attribution",
+      "copyright", "privacy", "guardrail", "compliance"
+    ],
+    "research_and_strategy": [
+      "north", "star", "plan", "roadmap", "pricing", "customer", "market",
+      "competitor", "grant", "fellowship", "startup", "revenue", "strategy",
+      "prioritize", "experiment", "hypothesis", "metric", "scoreboard"
+    ]
+  },
+  "outcome_markers": {
+    "verified_ship": [
+      "passed", "verified", "pushed", "deployed", "published", "completed",
+      "succeeded", "green", "built", "created", "fixed", "resolved"
+    ],
+    "repeated_friction": [
+      "still failing", "again", "why did you", "stop doing", "broken",
+      "wrong", "did not", "failed", "blocked", "rate limit", "error", "crash"
+    ],
+    "exploratory": [
+      "what if", "idea", "brainstorm", "explore", "experiment", "compare",
+      "research", "options", "alternatives", "prototype"
+    ]
+  },
+  "friction_archetypes": [
+    {
+      "id": "missing_prior_context_bit",
+      "label": "Missing Prior Context or Standing Rule Bit",
+      "triggers": [
+        "already told you", "remember", "again", "why did you", "stop using",
+        "stop mentioning", "never use", "do not use", "where did we leave off"
+      ],
+      "recommended_bit_kind": "standing_rule",
+      "upgrade_advice": "Inject standing workspace rules and active constraints from the Org Brain at Turn 0 so the agent never repeats a corrected mistake.",
+      "prompt_scaffold": "Active Standing Rules (from Org Brain): [inject top constraints]. Task: [single concrete deliverable]. Verification command: [exact check]."
+    },
+    {
+      "id": "ambiguous_acceptance_criteria",
+      "label": "Missing Verification Gate or Acceptance Check",
+      "triggers": [
+        "is it working", "what is the status", "did it pass", "verify",
+        "not working", "still broken", "missing", "half way", "placeholder"
+      ],
+      "recommended_bit_kind": "workflow_playbook",
+      "upgrade_advice": "Attach a deterministic test command and observable acceptance check up front so the agent verifies before replying.",
+      "prompt_scaffold": "Goal: [clear outcome]. Definition of Done: [exact CLI/HTTP/test command that must exit 0]. Report exact measured outputs only."
+    },
+    {
+      "id": "multi_goal_prompt_overload",
+      "label": "Multi-Goal Prompt Overload",
+      "triggers": [
+        "also", "furthermore", "and then", "as well as", "on top of that",
+        "in addition", "multiple", "everything", "all of these"
+      ],
+      "recommended_bit_kind": "architecture_invariant",
+      "upgrade_advice": "Split compound multi-track prompts into a sequenced checklist or parallel subagent tracks with explicit artifact handoffs.",
+      "prompt_scaffold": "Primary Objective: [one measurable goal]. Sequenced Steps: 1) [step], 2) [step], 3) [verify]. Defer unrelated tracks to a ledger note."
+    },
+    {
+      "id": "environment_or_api_gotcha",
+      "label": "Environment, Auth, or API Gotcha",
+      "triggers": [
+        "rate limit", "permission denied", "401", "403", "404", "429",
+        "timeout", "sqlite", "locked", "disk full", "out of memory", "oauth",
+        "token invalid", "eexist", "module not found"
+      ],
+      "recommended_bit_kind": "api_gotcha",
+      "upgrade_advice": "Store environment quirks, exact CLI flags, auth profiles, and rate-limit workarounds as atomic API Gotcha Bits in your Org Brain.",
+      "prompt_scaffold": "Environment Bit (auto-injected): [exact profile/flags/quotas]. Execute [action] using verified flags and capture receipt."
+    }
+  ],
+  "known_cli_tools": [
+    "git", "gh", "pytest", "python3", "pip", "uv", "node", "npm", "npx", "pnpm", "bun",
+    "cargo", "rustc", "docker", "wrangler", "aws", "rclone", "sqlite3", "ffmpeg", "ffprobe",
+    "curl", "jq", "rg", "playwright", "blender", "colab", "flyctl", "gcloud", "kubectl",
+    "terraform", "make", "cmake", "g++", "clang++", "duckdb", "psql", "codex", "claude", "opencode"
+  ],
+  "domain_categories": {
+    "github.com": "code_hosting",
+    "gitlab.com": "code_hosting",
+    "pypi.org": "package_registry",
+    "npmjs.com": "package_registry",
+    "crates.io": "package_registry",
+    "huggingface.co": "ml_hub",
+    "kaggle.com": "ml_competitions",
+    "arxiv.org": "research_papers",
+    "developers.cloudflare.com": "cloud_docs",
+    "docs.aws.amazon.com": "cloud_docs",
+    "platform.openai.com": "ai_platform",
+    "docs.anthropic.com": "ai_platform",
+    "ai.google.dev": "ai_platform",
+    "modelcontextprotocol.io": "protocol_spec",
+    "sqlite.org": "database_docs",
+    "stackoverflow.com": "qa_reference"
+  },
+  "stack_recommendations": [
+    {
+      "id": "rec_ruff",
+      "if_any_terms": ["python", "pytest", "pyproject", "pip", "pypi"],
+      "tool": "ruff",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/ruff/",
+      "why": "Ultra-fast Python linter and formatter that catches import, syntax, and style bugs in milliseconds."
+    },
+    {
+      "id": "rec_uv",
+      "if_any_terms": ["python", "venv", "pip", "pytest", "pypi"],
+      "tool": "uv",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/uv/",
+      "why": "Fast Python package and environment resolver for reproducible isolated builds."
+    },
+    {
+      "id": "rec_sqlite_utils",
+      "if_any_terms": ["sqlite", "fts5", "database", "jsonl", "csv"],
+      "tool": "sqlite-utils",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/sqlite-utils/",
+      "why": "CLI and library for inspecting, indexing, and transforming SQLite databases and FTS5 tables."
+    },
+    {
+      "id": "rec_duckdb",
+      "if_any_terms": ["parquet", "csv", "dataset", "jsonl", "dataframe", "kaggle"],
+      "tool": "duckdb",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/duckdb/",
+      "why": "In-process analytical SQL engine that queries giant JSONL, CSV, and Parquet session corpora directly."
+    },
+    {
+      "id": "rec_playwright",
+      "if_any_terms": ["html", "browser", "screenshot", "landing", "ui", "frontend"],
+      "tool": "playwright",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/playwright/",
+      "why": "Deterministic browser automation for end-to-end UI verification and visual checks."
+    },
+    {
+      "id": "rec_ripgrep",
+      "if_any_terms": ["search", "grep", "codebase", "logs", "jsonl"],
+      "tool": "ripgrep",
+      "ecosystem": "cargo",
+      "link": "https://crates.io/crates/ripgrep",
+      "why": "Fast regex search across repositories and bounded session logs."
+    },
+    {
+      "id": "rec_tree_sitter",
+      "if_any_terms": ["ast", "parser", "codegraph", "codemap", "rust", "python"],
+      "tool": "tree-sitter",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/tree-sitter/",
+      "why": "Incremental polyglot syntax tree parsing for cross-language code graphs."
+    },
+    {
+      "id": "rec_mcp_sdk",
+      "if_any_terms": ["mcp", "codex", "claude", "opencode", "agent", "harness"],
+      "tool": "mcp",
+      "ecosystem": "pypi",
+      "link": "https://pypi.org/project/mcp/",
+      "why": "Official Model Context Protocol SDK for connecting Org Brain servers to coding agents."
+    }
+  ],
+  "ignored_github_owners": [
+    "features", "topics", "marketplace", "explore", "settings", "login",
+    "signup", "pricing", "about", "orgs", "apps", "sponsors", "issues",
+    "pulls", "notifications", "trending", "collections", "events", "search"
+  ],
+  "ignored_package_names": [
+    "pip", "install", "upgrade", "editable", "requirements", "txt", "dev",
+    "test", "tests", "src", "app", "main", "index", "json", "os", "sys",
+    "re", "math", "time", "pathlib", "typing", "dataclasses", "collections",
+    "itertools", "functools", "subprocess", "argparse", "logging", "unittest"
+  ]
+}
