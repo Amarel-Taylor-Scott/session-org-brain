@@ -173,9 +173,9 @@ session-org-brain grade-evals \
   --regime reasoning_audit
 ```
 
-### 8. Multi-Currency Numeric Valuation Ledgers and Hybrid Multi-Hop Section Retrieval
+### 8. Multi-Currency Numeric Valuation Ledgers, Hybrid Multi-Hop Retrieval, Micro-Actions, and Hybrid Analog + Binary Decision Gates
 
-Extract provenance-anchored multi-currency amounts (`HKD`, `USD`, `PHP`, `KES`, `TWD`, `GBP`, `EUR`, `CNY`, `SGD`, `AUD`) with proximity-weighted semantic buckets, normalized `low / base / high` exposure ranges, statutory cap-overage multiples, and cross-document numeric discrepancy pairs, plus hybrid TF-IDF and cross-document entity-graph (`[GRAPH_HOP]`) section retrieval with date-window filtering:
+Extract provenance-anchored multi-currency amounts (`HKD`, `USD`, `PHP`, `KES`, `TWD`, `GBP`, `EUR`, `CNY`, `SGD`, `AUD`) with proximity-weighted semantic buckets, normalized `low / base / high` exposure ranges, statutory cap-overage multiples, and cross-document numeric discrepancy pairs; extract chronological 6-channel micro-actions (`physical_movement_or_custody`, `communication_or_messaging`, `value_transfer_or_payment`, `entity_or_registration_change`, `formal_proceeding_or_filing`, `coercive_or_restrictive_control`); and evaluate records through a deterministic **Hybrid Analog (`0-100`) + Binary Hard-Gate (`TRUE/FALSE/UNKNOWN`) Decision Engine** with flip-condition counterfactuals:
 
 ```bash
 session-org-brain valuation-ledger \
@@ -183,6 +183,10 @@ session-org-brain valuation-ledger \
   --bundle-id audit_bundle \
   --query "statutory cap fine transfer" \
   --regime deep_audit
+
+session-org-brain micro-actions \
+  --path ./examples/sample_exports \
+  --regime default
 ```
 
 ### 9. Polyglot Native Runtimes (Python, Node.js, Rust, C++17)
@@ -234,6 +238,7 @@ Every threshold, dimension, similarity floor, depth cap, byte budget, and timeou
 - `config/narrative_signal_grid.json`: declarative lexicons, weights, and thresholds for 5-phase story arcs, timelines, continuous `0-100` feelings/activation/excitement modeling, statement classes, deception indicators with benign alternatives, and dual-axis Fidelity vs. Realism calibration.
 - `config/investigation_eval_grid.json`: declarative 6-axis `0-100` LLM grading weights, `reasoning_audit` token budgets, temporal-window leakage penalties, abstention rules, and failure-driven mutation templates for multi-window investigation suites.
 - `config/numeric_ledger_grid.json`: declarative multi-currency extraction patterns, FX normalization map, semantic bucket lexicons, hybrid graph-hop retrieval weights, and framing/perturbation variation matrix axes.
+- `config/decision_engine_grid.json`: declarative 6-channel micro-action classifiers, actor-role lexicons, analog (`0-100`) weights, binary hard-gate bonuses/vetoes, and 5-tier disposition thresholds.
 - `config/redaction_rules.json`: stealth codepoints, secret firewall patterns, optional PII rules, and disallowed local inference daemon patterns.
 
 Override the active regime on any command:

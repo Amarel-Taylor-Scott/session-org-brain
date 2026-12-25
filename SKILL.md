@@ -26,6 +26,7 @@ session-org-brain distill --out-dir /tmp/distill --export /path/to/exports
 session-org-brain analyze-documents --path /path/to/dossiers --out-dir /tmp/narrative_pack --regime deep_discovery
 session-org-brain grade-evals --scenarios /tmp/scenarios.jsonl --responses /tmp/responses.jsonl --out-dir /tmp/eval_pack --regime reasoning_audit
 session-org-brain valuation-ledger --path /path/to/dossiers --bundle-id bundle_main --query "transfer fee cap" --regime deep_audit
+session-org-brain micro-actions --path /path/to/dossiers --regime default
 session-org-brain blueprint --out /tmp/blueprint.json --preview-html /tmp/blueprint.html --privacy-tier tier_1_abstract_blueprint
 node runtimes/node/session-org-brain-scan.mjs --out /tmp/node_blueprint.json
 session-org-brain query --db /tmp/org_brain.sqlite --query "deterministic configuration" --min-confidence 70

@@ -42,6 +42,11 @@ from .narrative_signals import (
     analyze_sessions_as_narratives,
     export_narrative_pack,
 )
+from .decision_engine import (
+    HybridDecisionInput,
+    evaluate_hybrid_decision,
+    extract_micro_actions,
+)
 from .numeric_ledger import (
     HybridSectionRetriever,
     format_retrieved_context,
@@ -156,6 +161,14 @@ def _build_parser(grid: NodeGrid) -> argparse.ArgumentParser:
     p_val.add_argument("--max-year", type=int, default=None)
     p_val.add_argument("--regime", default=None)
     p_val.set_defaults(handler="valuation_ledger")
+
+    p_act = sub.add_parser(
+        "micro-actions",
+        help="Extract chronological 6-channel micro-actions (physical, communication, transfer, registration, formal proceeding, coercive control) from documents.",
+    )
+    p_act.add_argument("--path", dest="paths", action="append", required=True, help="Document file or directory.")
+    p_act.add_argument("--regime", default=None)
+    p_act.set_defaults(handler="micro_actions")
 
     p_query = sub.add_parser("query", help="Hybrid graph and vector query across the Org Brain.")
     p_query.add_argument("--db", required=True)
@@ -528,6 +541,24 @@ def main(argv: list[str] | None = None) -> int:
             payload["retrieved_hits"] = [h.to_dict() for h in hits]
             payload["retrieved_context"] = format_retrieved_context(hits)
         _print_json(payload, grid)
+        return 0
+
+    if handler == "micro_actions":
+        docs = discover_and_extract_documents(args.paths, grid=grid)
+        all_actions = [a.to_dict() for d in docs for a in extract_micro_actions(d, grid=grid, regime=args.regime)]
+        channel_counts: dict[str, int] = {}
+        for act in all_actions:
+            ch = str(act["channel"])
+            channel_counts[ch] = channel_counts.get(ch, 0) + 1
+        _print_json(
+            {
+                "document_count": len(docs),
+                "action_count": len(all_actions),
+                "channel_counts": dict(sorted(channel_counts.items())),
+                "actions": all_actions,
+            },
+            grid,
+        )
         return 0
 
     if handler == "query":
