@@ -271,6 +271,11 @@ The 8 mechanical gates verify:
 7. `AnalogEpistemicLanguageGate`: continuous `0-100` analog epistemic wording throughout.
 8. `NoLocalOllamaGate`: zero references to local loopback inference endpoints.
 
+## Works well with
+
+- [prompt-atlas](https://github.com/Amarel-Taylor-Scott/prompt-atlas): uses the readers of this project to draw a map of every prompt you typed, by topic and week.
+- [whole-review](https://github.com/Amarel-Taylor-Scott/whole-review): draws closing claims of your agent sessions at random and has each one checked with proof.
+
 ## License
 
 MIT License. See `LICENSE` and `ATTRIBUTION_AND_PRIOR_ART.md`.
